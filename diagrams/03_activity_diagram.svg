@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="780" viewBox="0 0 1100 780">
+  <defs>
+    <marker id="act-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#222222" stroke-width="1.4"/>
+    </marker>
+  </defs>
+
+  <!-- Outer Frame -->
+  <rect x="12" y="12" width="1076" height="756" fill="#ffffff" stroke="#555555" stroke-width="1.2"/>
+  <polygon points="12,12 375,12 375,32 362,42 12,42" fill="#f3f3f3" stroke="#555555" stroke-width="1.2"/>
+  <text x="22" y="31" font-size="13" fill="#1a1a1a"><tspan font-weight="bold">act</tspan>  Distributed Task Scheduling Workflow</text>
+
+  <!-- 4 Swimlanes -->
+  <rect x="28" y="54" width="230" height="698" fill="#ffffff" stroke="#555" stroke-width="1.2"/>
+  <rect x="258" y="54" width="330" height="698" fill="#ffffff" stroke="#555" stroke-width="1.2"/>
+  <rect x="588" y="54" width="250" height="698" fill="#ffffff" stroke="#555" stroke-width="1.2"/>
+  <rect x="838" y="54" width="234" height="698" fill="#ffffff" stroke="#555" stroke-width="1.2"/>
+
+  <!-- Swimlane Headers -->
+  <rect x="28" y="54" width="230" height="32" fill="#f4f5f7" stroke="#555" stroke-width="1.2"/>
+  <text x="143" y="75" text-anchor="middle" font-size="12" font-weight="bold" fill="#111">User / Client</text>
+
+  <rect x="258" y="54" width="330" height="32" fill="#f4f5f7" stroke="#555" stroke-width="1.2"/>
+  <text x="423" y="75" text-anchor="middle" font-size="12" font-weight="bold" fill="#111">Master Coordinator &amp; Scheduler</text>
+
+  <rect x="588" y="54" width="250" height="32" fill="#f4f5f7" stroke="#555" stroke-width="1.2"/>
+  <text x="713" y="75" text-anchor="middle" font-size="12" font-weight="bold" fill="#111">Worker Node Pool (W1..W4)</text>
+
+  <rect x="838" y="54" width="234" height="32" fill="#f4f5f7" stroke="#555" stroke-width="1.2"/>
+  <text x="955" y="75" text-anchor="middle" font-size="12" font-weight="bold" fill="#111">Energy &amp; SQLite Engine</text>
+
+  <!-- Initial Node -->
+  <circle cx="143" cy="112" r="9" fill="#111111"/>
+  <line x1="143" y1="121" x2="143" y2="148" stroke="#222" stroke-width="1.3" marker-end="url(#act-arr)"/>
+
+  <!-- Action 1 (User) -->
+  <rect x="53" y="148" width="180" height="44" rx="12" ry="12" fill="#fffde7" stroke="#7a2e2e" stroke-width="1.3"/>
+  <text x="143" y="167" text-anchor="middle" font-size="11" fill="#111">Submit Task Batch &amp;</text>
+  <text x="143" y="182" text-anchor="middle" font-size="11" fill="#111">Choose Scheduling Policy</text>
+
+  <!-- Arrow User -> Master -->
+  <line x1="233" y1="170" x2="320" y2="170" stroke="#222" stroke-width="1.3" marker-end="url(#act-arr)"/>
+
+  <!-- Action 2 (Master) -->
+  <rect x="320" y="148" width="206" height="44" rx="12" ry="12" fill="#fffde7" stroke="#7a2e2e" stroke-width="1.3"/>
+  <text x="423" y="167" text-anchor="middle" font-size="11" fill="#111">Enqueue Tasks &amp; Read</text>
+  <text x="423" y="182" text-anchor="middle" font-size="11" fill="#111">Live Worker Telemetry</text>
+
+  <!-- Decision 1: Policy == AI-Hybrid? -->
+  <line x1="423" y1="192" x2="423" y2="222" stroke="#222" stroke-width="1.3" marker-end="url(#act-arr)"/>
+  <polygon points="423,222 453,244 423,266 393,244" fill="#fffde7" stroke="#7a2e2e" stroke-width="1.3"/>
+
+  <!-- Left branch: AI-Hybrid -->
+  <path d="M 393,244 L 335,244 L 335,288" fill="none" stroke="#222" stroke-width="1.3" marker-end="url(#act-arr)"/>
+  <text x="348" y="238" text-anchor="middle" font-size="9.5" fill="#222">[AI-Hybrid]</text>
+  <rect x="270" y="288" width="134" height="48" rx="12" ry="12" fill="#fffde7" stroke="#7a2e2e" stroke-width="1.3"/>
+  <text x="337" y="308" text-anchor="middle" font-size="10.5" fill="#111">Extract 5 Features &amp;</text>
+  <text x="337" y="323" text-anchor="middle" font-size="10.5" fill="#111">Traverse CART Tree</text>
+
+  <!-- Right branch: Static/EAWS -->
+  <path d="M 453,244 L 508,244 L 508,288" fill="none" stroke="#222" stroke-width="1.3" marker-end="url(#act-arr)"/>
+  <text x="502" y="238" text-anchor="middle" font-size="9.5" fill="#222">[RR/FCFS/SJF/EAWS]</text>
+  <rect x="440" y="288" width="136" height="48" rx="12" ry="12" fill="#fffde7" stroke="#7a2e2e" stroke-width="1.3"/>
+  <text x="508" y="308" text-anchor="middle" font-size="10.5" fill="#111">Evaluate Policy Rule</text>
+  <text x="508" y="323" text-anchor="middle" font-size="10.5" fill="#111">/ EAWS Cost C(w)</text>
+
+  <!-- Merge Diamond -->
+  <path d="M 337,336 L 337,372 L 403,372" fill="none" stroke="#222" stroke-width="1.3" marker-end="url(#act-arr)"/>
+  <path d="M 508,336 L 508,372 L 443,372" fill="none" stroke="#222" stroke-width="1.3" marker-end="url(#act-arr)"/>
+  <polygon points="423,356 443,372 423,388 403,372" fill="#fffde7" stroke="#7a2e2e" stroke-width="1.3"/>
+
+  <!-- Action 3: Dispatch TASK_ASSIGN -->
+  <line x1="423" y1="388" x2="423" y2="414" stroke="#222" stroke-width="1.3" marker-end="url(#act-arr)"/>
+  <rect x="318" y="414" width="210" height="42" rx="12" ry="12" fill="#fffde7" stroke="#7a2e2e" stroke-width="1.3"/>
+  <text x="423" y="432" text-anchor="middle" font-size="11" fill="#111">Send TASK_ASSIGN Frame</text>
+  <text x="423" y="447" text-anchor="middle" font-size="10" fill="#444">(Log Decision Overhead us)</text>
+
+  <!-- Arrow Master -> Worker Fork Bar (routed cleanly without crossing Join Bar) -->
+  <path d="M 528,435 L 593,435 L 593,196 L 713,196 L 713,222" fill="none" stroke="#222" stroke-width="1.3" marker-end="url(#act-arr)"/>
+  <!-- Fork Bar (Parallel Execution + Heartbeats in Worker) -->
+  <rect x="615" y="222" width="196" height="6" fill="#111111"/>
+
+  <line x1="660" y1="228" x2="660" y2="262" stroke="#222" stroke-width="1.3" marker-end="url(#act-arr)"/>
+  <line x1="766" y1="228" x2="766" y2="262" stroke="#222" stroke-width="1.3" marker-end="url(#act-arr)"/>
+
+  <!-- Parallel Activity A: Execute CPU Kernel -->
+  <rect x="598" y="262" width="118" height="62" rx="12" ry="12" fill="#fffde7" stroke="#7a2e2e" stroke-width="1.3"/>
+  <text x="657" y="282" text-anchor="middle" font-size="10.5" fill="#111">Execute CPU</text>
+  <text x="657" y="297" text-anchor="middle" font-size="10.5" fill="#111">Kernel in</text>
+  <text x="657" y="312" text-anchor="middle" font-size="10.5" fill="#111">ThreadPool</text>
+
+  <!-- Parallel Activity B: Emit Heartbeat -->
+  <rect x="724" y="262" width="106" height="62" rx="12" ry="12" fill="#fffde7" stroke="#7a2e2e" stroke-width="1.3"/>
+  <text x="777" y="282" text-anchor="middle" font-size="10.5" fill="#111">Sample psutil</text>
+  <text x="777" y="297" text-anchor="middle" font-size="10.5" fill="#111">CPU% &amp; Send</text>
+  <text x="777" y="312" text-anchor="middle" font-size="10.5" fill="#111">HEARTBEAT</text>
+
+  <!-- Join Bar -->
+  <line x1="657" y1="324" x2="657" y2="356" stroke="#222" stroke-width="1.3" marker-end="url(#act-arr)"/>
+  <line x1="777" y1="324" x2="777" y2="356" stroke="#222" stroke-width="1.3" marker-end="url(#act-arr)"/>
+  <rect x="615" y="356" width="196" height="6" fill="#111111"/>
+
+  <!-- Worker returns TASK_RESULT -->
+  <line x1="713" y1="362" x2="713" y2="480" stroke="#222" stroke-width="1.3" marker-end="url(#act-arr)"/>
+  <rect x="616" y="480" width="194" height="42" rx="12" ry="12" fill="#fffde7" stroke="#7a2e2e" stroke-width="1.3"/>
+  <text x="713" y="498" text-anchor="middle" font-size="11" fill="#111">Return TASK_RESULT</text>
+  <text x="713" y="513" text-anchor="middle" font-size="10" fill="#444">(Checksum + exec_time_s)</text>
+
+  <!-- Decision 2 in Master: All Tasks Completed? -->
+  <path d="M 616,501 L 451,501" fill="none" stroke="#222" stroke-width="1.3" marker-end="url(#act-arr)"/>
+  <polygon points="423,480 451,501 423,522 395,501" fill="#fffde7" stroke="#7a2e2e" stroke-width="1.3"/>
+
+  <!-- Loop back if more tasks pending -->
+  <path d="M 395,501 L 268,501 L 268,170 L 320,170" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#act-arr)"/>
+  <text x="332" y="495" text-anchor="middle" font-size="9.5" fill="#222">[Pending &gt; 0]</text>
+
+  <!-- Completed -> Energy & SQLite Lane -->
+  <path d="M 423,522 L 423,572 L 860,572" fill="none" stroke="#222" stroke-width="1.3" marker-end="url(#act-arr)"/>
+  <text x="530" y="565" text-anchor="middle" font-size="9.5" fill="#222">[All Tasks Completed]</text>
+
+  <!-- Energy & Storage Actions -->
+  <rect x="860" y="548" width="190" height="48" rx="12" ry="12" fill="#fffde7" stroke="#7a2e2e" stroke-width="1.3"/>
+  <text x="955" y="568" text-anchor="middle" font-size="10.5" fill="#111">Integrate Fan Power Model</text>
+  <text x="955" y="583" text-anchor="middle" font-size="10.5" fill="#111">&amp; Compute Jain's Fairness</text>
+
+  <line x1="955" y1="596" x2="955" y2="626" stroke="#222" stroke-width="1.3" marker-end="url(#act-arr)"/>
+  <rect x="860" y="626" width="190" height="46" rx="12" ry="12" fill="#fffde7" stroke="#7a2e2e" stroke-width="1.3"/>
+  <text x="955" y="646" text-anchor="middle" font-size="10.5" fill="#111">Commit to scheduler.db</text>
+  <text x="955" y="661" text-anchor="middle" font-size="10.5" fill="#111">&amp; Export CSV / .dat</text>
+
+  <!-- Back to User -> Display Report -> Final Node -->
+  <path d="M 860,649 L 233,649" fill="none" stroke="#222" stroke-width="1.3" marker-end="url(#act-arr)"/>
+  <rect x="53" y="627" width="180" height="44" rx="12" ry="12" fill="#fffde7" stroke="#7a2e2e" stroke-width="1.3"/>
+  <text x="143" y="646" text-anchor="middle" font-size="11" fill="#111">Display Metrics &amp; Charts</text>
+  <text x="143" y="661" text-anchor="middle" font-size="11" fill="#111">in Dashboard / Report</text>
+
+  <line x1="143" y1="671" x2="143" y2="704" stroke="#222" stroke-width="1.3" marker-end="url(#act-arr)"/>
+  <!-- Activity Final Bullseye -->
+  <circle cx="143" cy="718" r="11" fill="#ffffff" stroke="#111111" stroke-width="1.8"/>
+  <circle cx="143" cy="718" r="6.5" fill="#111111"/>
+</svg>

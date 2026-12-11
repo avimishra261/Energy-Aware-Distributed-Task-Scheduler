@@ -1,0 +1,216 @@
+\chapter{Methodology}\label{ch:methodology}
+
+\section{Proposed Methodology}
+Our methodology integrates distributed systems engineering, empirical power modeling, and interpretable machine learning into a controlled experimental pipeline. Rather than building an opaque black-box simulator, every scheduling algorithm operates over real operating-system processes communicating via TCP sockets.
+
+\subsection{Master--Worker Architecture and Protocol}
+The cluster comprises one central Master Coordinator and four independent Worker processes. Communication follows a strict framing protocol: each message consists of a 4-byte big-endian unsigned integer length header followed by a UTF-8 JSON payload. This framing eliminates TCP stream boundary fragmentation and allows clean timeout and disconnect detection. The supported message types and payloads are specified in Table~\ref{tab:protocol}.
+
+\begin{table}[H]
+  \centering
+  \caption{TCP/JSON Communication Protocol Message Specification}
+  \label{tab:protocol}
+  \begin{tabularx}{\linewidth}{@{}l l X@{}}
+    \toprule
+    \textbf{Message Type} & \textbf{Direction} & \textbf{Key JSON Payload Fields} \\
+    \midrule
+    \texttt{REGISTER} & Worker $\rightarrow$ Master & \texttt{worker\_id}, \texttt{capacity\_factor}, \texttt{max\_concurrency}, \texttt{p\_idle}, \texttt{p\_max}, \texttt{bg\_load} \\
+    \texttt{HEARTBEAT} & Worker $\rightarrow$ Master & \texttt{worker\_id}, \texttt{cpu\_percent}, \texttt{mem\_percent}, \texttt{active\_tasks}, \texttt{timestamp} \\
+    \texttt{TASK\_ASSIGN} & Master $\rightarrow$ Worker & \texttt{task}: \{\texttt{task\_id}, \texttt{task\_type}, \texttt{complexity}, \texttt{seed}\} \\
+    \texttt{TASK\_RESULT} & Worker $\rightarrow$ Master & \texttt{worker\_id}, \texttt{task\_id}, \texttt{status}, \texttt{result\_checksum}, \texttt{exec\_time\_s} \\
+    \texttt{SHUTDOWN} & Master $\rightarrow$ Worker & Graceful termination signal upon workload completion \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Figure~\ref{fig:sys_arch} depicts the internal component architecture and threading model of both the Master Coordinator and Worker Nodes. Each worker primes \texttt{psutil} per-process CPU monitoring on startup and emits periodic heartbeats every 120\,ms while executing tasks concurrently inside a bounded \texttt{ThreadPoolExecutor} executing NumPy/C-backed kernels that release the Python Global Interpreter Lock (GIL).
+
+\begin{figure}[H]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+  \begin{tikzpicture}[
+    node distance=0.85cm and 1.2cm,
+    blk/.style={rectangle, draw=navy, rounded corners=3pt, thick, align=center, font=\scriptsize, fill=white, minimum width=2.8cm, minimum height=0.85cm},
+    grp/.style={rectangle, draw=slatecol, dashed, rounded corners=5pt, inner sep=9pt},
+    arr/.style={-{Stealth[length=2.2mm]}, thick, navy}
+  ]
+    % Master side
+    \node[blk, fill=softblue] (queue) {\textbf{Task Queue}\\Pending \& In-Flight Maps};
+    \node[blk, right=1.0cm of queue, fill=softamber] (disp) {\textbf{Dispatch Loop}\\Perf-Counter Timer};
+    \node[blk, below=0.85cm of disp, fill=softpurple] (policy) {\textbf{Scheduler Interface}\\RR / FCFS / SJF / LAT / EAWS / AI};
+    \node[blk, below=0.85cm of queue, fill=softgreen] (db) {\textbf{SQLite + Energy Engine}\\Trapezoidal Power Integrator};
+    \node[blk, right=1.0cm of disp] (sockm) {\textbf{TCP Listener}\\Per-Worker Reader Threads};
+
+    \begin{scope}[on background layer]
+      \node[grp, fit=(queue)(disp)(policy)(db)(sockm), label={[font=\small\bfseries]above:Master Coordinator Process}] (mgrp) {};
+    \end{scope}
+
+    % Worker side
+    \node[blk, right=2.1cm of sockm, fill=softblue] (sockw) {\textbf{Worker TCP Client}\\Length-Prefixed JSON};
+    \node[blk, below=0.7cm of sockw, fill=softgreen] (hb) {\textbf{Heartbeat Thread}\\psutil CPU\% \& RAM\% (120 ms)};
+    \node[blk, right=0.8cm of sockw, fill=softamber] (pool) {\textbf{ThreadPoolExecutor}\\CPU Kernels (matrix, sieve, $\pi$)};
+    \node[blk, below=0.7cm of pool, fill=red!8] (bg) {\textbf{Contention Thread}\\Optional Background Load};
+
+    \begin{scope}[on background layer]
+      \node[grp, fit=(sockw)(hb)(pool)(bg), label={[font=\small\bfseries]above:Worker Node Process ($\times 4$)}] (wgrp) {};
+    \end{scope}
+
+    \draw[arr] (queue) -- (disp);
+    \draw[arr, <->] (disp) -- (policy);
+    \draw[arr] (disp) -- (sockm);
+    \draw[arr] (sockm) |- (db);
+    \draw[arr, <->] (sockm) -- node[above, font=\scriptsize]{TCP} (sockw);
+    \draw[arr] (sockw) -- (pool);
+    \draw[arr] (hb) -- (sockw);
+    \draw[arr, dashed] (bg) -- (hb);
+  \end{tikzpicture}
+  \end{adjustbox}
+  \caption{Detailed Master--Worker system architecture and component interaction.}
+  \label{fig:sys_arch}
+\end{figure}
+
+\subsection{Energy-Aware Weighted Scheduler (EAWS) and Power Modeling}\label{sec:energy_model}
+A core contribution of this study is preventing two common pitfalls in resource-aware scheduling: stale-metric herding and unsubstantiated energy claims. When the Master dispatches a task to worker $w$, there is up to a 120\,ms lag before the next \texttt{HEARTBEAT} reflects the newly increased CPU utilization. To prevent herding, EAWS computes an effective utilization $\tilde{u}_w = \max\left(u_w^{\text{live}},\, \min\left(100,\, \frac{a_w}{c_w}\cdot 85\right)\right)$, where $u_w^{\text{live}}$ is the latest \texttt{psutil} utilization percentage, $a_w$ is the active task count tracked synchronously by the Master, and $c_w$ is the worker's concurrency limit.
+
+Instantaneous worker power draw $P_w(u)$ in Watts is estimated using the widely cited empirical non-linear server power model of Fan, Weber, and Barroso~\cite{fan2007}:
+\begin{equation}
+  P_w(u) = P_{w,\text{idle}} + (P_{w,\text{max}} - P_{w,\text{idle}})\cdot \left(2u - u^{r}\right), \qquad u \in [0, 1],\; r = 1.4
+  \label{eq:fan_power}
+\end{equation}
+where $P_{w,\text{idle}}$ and $P_{w,\text{max}}$ denote the worker's idle and peak TDP power bounds, respectively. Total estimated cluster energy $E_{\text{total}}$ (in Joules) across makespan $[t_0, t_1]$ is obtained by trapezoidal numerical integration over actual recorded heartbeat timestamps $\{t_{w,k}\}$:
+\begin{equation}
+  E_{\text{total}} = \sum_{w=1}^{N} \sum_{k=0}^{K_w-1} \frac{P_w(u_{w,k}) + P_w(u_{w,k+1})}{2}\,\left(t_{w,k+1} - t_{w,k}\right)
+  \label{eq:energy_int}
+\end{equation}
+
+For each dispatch decision on a task of complexity $w_t$, EAWS estimates the marginal CPU increment $\Delta u_w$ and marginal power increment $\Delta P_w = P_w(\tilde{u}_w + \Delta u_w) - P_w(\tilde{u}_w)$, selecting the candidate worker minimizing the composite cost function:
+\begin{equation}
+  C(w) = 0.35\,\frac{\tilde{u}_w}{100} + 0.30\,\frac{a_w + 1}{c_w \cdot \kappa_w} + 0.35\,\frac{\Delta P_w}{\Delta P_{\max}}
+  \label{eq:eaws}
+\end{equation}
+where $\kappa_w$ is the worker's processing capacity factor and $\Delta P_{\max} = \max_{j}(P_{j,\text{max}} - P_{j,\text{idle}})$.
+
+\subsection{Performance and Fairness Metrics}
+To evaluate algorithms fairly across homogeneous and heterogeneous clusters, we measure Total Makespan $M = t_{\text{last\_complete}} - t_{\text{submit}}$, Throughput $\Theta = |T|/M$, Average Completion Time, Average Waiting Time, per-decision overhead ($\mu$s), and Jain's Fairness Index~\cite{jain1984} over per-worker completed complexity $W_w$:
+\begin{equation}
+  J(W_1, \dots, W_N) = \frac{\left(\sum_{w=1}^{N} W_w\right)^2}{N \sum_{w=1}^{N} W_w^2} \in \left[\frac{1}{N},\, 1\right]
+  \label{eq:jains}
+\end{equation}
+
+\subsection{AI-Assisted Hybrid Meta-Scheduler Pipeline}\label{sec:ai_pipeline}
+No single static scheduling policy dominates every workload condition: SJF excels on bimodal bursts, whereas EAWS excels on heterogeneous contended clusters, and RR incurs near-zero decision overhead on uniform loads. To combine their strengths at runtime without introducing millisecond-scale deep-learning inference latency, we implement a pure-NumPy \textbf{CART Decision Tree Meta-Scheduler}~\cite{breiman1984}.
+
+During a dedicated offline training phase across 12 disjoint training episodes (distinct from test seeds), the system extracts five runtime state features:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \texttt{task\_size\_cv}: Coefficient of variation ($\sigma / \mu$) of pending task complexities.
+  \item \texttt{mean\_task\_weight}: Mean complexity of pending tasks.
+  \item \texttt{worker\_cpu\_std}: Standard deviation of live worker CPU utilizations.
+  \item \texttt{worker\_power\_spread}: Spread between maximum and minimum worker dynamic power ranges $(P_{\max} - P_{\text{idle}})$.
+  \item \texttt{queue\_pressure}: Ratio of pending queue depth to total cluster execution slots.
+\end{enumerate}
+At each tree node $S$, splits are chosen to maximize Gini impurity reduction:
+\begin{equation}
+  \Delta G(S, f, \tau) = G(S) - \frac{|S_L|}{|S|}G(S_L) - \frac{|S_R|}{|S|}G(S_R), \qquad G(S) = 1 - \sum_{c} p_c^2
+  \label{eq:gini}
+\end{equation}
+As shown in Fig.~\ref{fig:ai_pipeline}, the AI-Hybrid scheduler evaluates these five features every 25\,ms at runtime and routes task dispatch to the predicted best sub-policy (RR, SJF, LAT, or EAWS) while recording exact microsecond inference latency.
+
+\begin{figure}[H]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+  \begin{tikzpicture}[
+    node distance=0.85cm and 0.9cm,
+    box/.style={rectangle, draw=navy, rounded corners=4pt, thick, minimum width=2.7cm, minimum height=0.95cm, align=center, font=\scriptsize, fill=white},
+    arr/.style={-{Stealth[length=2.3mm]}, thick, navy}
+  ]
+    \node[box, fill=softblue] (obs) {\textbf{Live State Observer}\\Pending Queue + Worker Telemetry};
+    \node[box, right=0.85cm of obs, fill=softpurple] (feat) {\textbf{Feature Extractor}\\CV, Weight, CPU Std, Power Spread, Pressure};
+    \node[box, right=0.85cm of feat, fill=softamber] (cart) {\textbf{CART Decision Tree}\\Depth $\le 3$ ($\sim 1\,\mu$s Inference)};
+    \node[box, right=0.85cm of cart, fill=softgreen] (disp) {\textbf{Dynamic Policy Router}\\Selects RR / SJF / LAT / EAWS};
+
+    \draw[arr] (obs) -- (feat);
+    \draw[arr] (feat) -- (cart);
+    \draw[arr] (cart) -- (disp);
+  \end{tikzpicture}
+  \end{adjustbox}
+  \caption{Runtime decision pipeline of the AI-Assisted Hybrid Meta-Scheduler.}
+  \label{fig:ai_pipeline}
+\end{figure}
+
+\section{Process Model Adopted}
+To avoid monolithic guesswork and verify every distributed systems invariant incrementally, the project followed an \textbf{Iterative and Incremental Process Model}, illustrated in Fig.~\ref{fig:process_model}. Each increment delivered a testable subsystem—starting from TCP framing and worker execution, progressing through classical and energy-aware schedulers, validating the CART meta-scheduler on disjoint training runs, and culminating in SQLite persistence and the web prototype.
+
+\begin{figure}[H]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+  \begin{tikzpicture}[
+    node distance=0.6cm and 0.65cm,
+    ph/.style={rectangle, draw=accentblue, rounded corners=4pt, thick, minimum width=2.35cm, minimum height=1.0cm, align=center, font=\scriptsize, fill=softblue},
+    arr/.style={-{Stealth[length=2.2mm]}, thick, accentblue}
+  ]
+    \node[ph] (p1) {\textbf{Increment 1}\\TCP/JSON Protocol\\\& Worker Pool};
+    \node[ph, right=of p1] (p2) {\textbf{Increment 2}\\Baseline Schedulers\\(RR, FCFS, SJF, LAT)};
+    \node[ph, right=of p2] (p3) {\textbf{Increment 3}\\RAPL Probe, Power\\Model \& EAWS};
+    \node[ph, right=of p3] (p4) {\textbf{Increment 4}\\CART AI-Hybrid\\\& Benchmark Suite};
+    \node[ph, right=of p4] (p5) {\textbf{Increment 5}\\SQLite DB, Web UI\\\& Final Report};
+
+    \draw[arr] (p1) -- (p2);
+    \draw[arr] (p2) -- (p3);
+    \draw[arr] (p3) -- (p4);
+    \draw[arr] (p4) -- (p5);
+    \draw[arr, dashed] (p4.south) to[out=-155, in=-25] node[below, font=\scriptsize]{Telemetry Feedback \& Model Calibration} (p3.south);
+  \end{tikzpicture}
+  \end{adjustbox}
+  \caption{Iterative and incremental development process model adopted.}
+  \label{fig:process_model}
+\end{figure}
+
+\section{Planning and Scheduling}
+Project execution was organized across a structured 16-week academic schedule spanning requirements engineering, architecture design, incremental coding, benchmark validation, web prototyping, and report compilation. Table~\ref{tab:schedule} details the six milestone phases, while Fig.~\ref{fig:gantt} presents the corresponding 16-week Gantt chart.
+
+\begin{table}[H]
+  \centering
+  \caption{16-Week Project Planning and Milestone Schedule}
+  \label{tab:schedule}
+  \begin{tabularx}{\linewidth}{@{}c l c X@{}}
+    \toprule
+    \textbf{Phase} & \textbf{Milestone Activity} & \textbf{Weeks} & \textbf{Key Deliverable} \\
+    \midrule
+    1 & Literature Survey \& Feasibility & W1--W3 & Problem definition, RAPL probe, power model selection \\
+    2 & Architecture \& Protocol Design & W4--W5 & Master--Worker TCP/JSON framing and ERD schema \\
+    3 & Core Engine \& Classical Schedulers & W6--W8 & Worker pools, \texttt{psutil} heartbeats, RR/FCFS/SJF/LAT \\
+    4 & EAWS \& AI-Hybrid Integration & W9--W11 & Cost function, CART training pipeline, policy router \\
+    5 & Benchmarks, SQLite \& Web UI & W12--W14 & W1--W4 evaluation, CSV/DB exports, live dashboard \\
+    6 & Documentation \& Final Review & W15--W16 & Vector diagrams, LaTeX report, final QA verification \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+  \begin{ganttchart}[
+    hgrid,
+    vgrid={*3{draw=none}, dotted},
+    x unit=0.68cm,
+    y unit title=0.55cm,
+    y unit chart=0.55cm,
+    title height=1,
+    bar/.style={fill=accentblue!75, rounded corners=2pt},
+    bar height=0.55,
+    title label font=\scriptsize\bfseries,
+    bar label font=\scriptsize
+  ]{1}{16}
+    \gantttitle{16-Week Major Project Timeline}{16} \\
+    \gantttitlelist{1,...,16}{1} \\
+    \ganttbar{1. Literature \& RAPL Probe}{1}{3} \\
+    \ganttbar{2. Architecture \& TCP Protocol}{4}{5} \\
+    \ganttbar{3. Core Engine \& Baselines}{6}{8} \\
+    \ganttbar{4. EAWS \& AI CART Scheduler}{9}{11} \\
+    \ganttbar{5. Benchmarks \& Web Prototype}{12}{14} \\
+    \ganttbar{6. LaTeX Report \& Verification}{15}{16}
+  \end{ganttchart}
+  \end{adjustbox}
+  \caption{16-week Major Project Gantt chart.}
+  \label{fig:gantt}
+\end{figure}

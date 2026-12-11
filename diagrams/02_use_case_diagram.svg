@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="720" viewBox="0 0 1060 720">
+  <defs>
+    <marker id="vee" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#333333" stroke-width="1.3"/>
+    </marker>
+    <marker id="hollow-tri" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10" markerHeight="10" orient="auto">
+      <polygon points="1,1 11,6 1,11" fill="#ffffff" stroke="#333333" stroke-width="1.3"/>
+    </marker>
+  </defs>
+
+  <!-- StarUML Diagram Frame -->
+  <rect x="12" y="12" width="1036" height="696" fill="#ffffff" stroke="#555555" stroke-width="1.2"/>
+  <polygon points="12,12 365,12 365,32 352,42 12,42" fill="#f3f3f3" stroke="#555555" stroke-width="1.2"/>
+  <text x="22" y="31" font-size="13" fill="#1a1a1a"><tspan font-weight="bold">uc</tspan>  Energy-Aware Distributed Task Scheduler</text>
+
+  <!-- System Boundary Box -->
+  <rect x="200" y="64" width="650" height="620" fill="#ffffff" stroke="#333333" stroke-width="1.5"/>
+  <text x="525" y="88" text-anchor="middle" font-size="14" font-weight="bold" fill="#111111">Energy-Aware Distributed Task Scheduler System</text>
+  <line x1="200" y1="98" x2="850" y2="98" stroke="#999999" stroke-width="0.8"/>
+
+  <!-- LEFT ACTORS -->
+  <!-- Actor 1: User / Researcher -->
+  <g transform="translate(86, 170)">
+    <circle cx="0" cy="0" r="15" fill="#fffdf0" stroke="#333" stroke-width="1.5"/>
+    <line x1="0" y1="15" x2="0" y2="55" stroke="#333" stroke-width="1.5"/>
+    <line x1="-22" y1="30" x2="22" y2="30" stroke="#333" stroke-width="1.5"/>
+    <line x1="0" y1="55" x2="-18" y2="85" stroke="#333" stroke-width="1.5"/>
+    <line x1="0" y1="55" x2="18" y2="85" stroke="#333" stroke-width="1.5"/>
+    <text x="0" y="106" text-anchor="middle" font-size="12" font-weight="bold" fill="#111">User /</text>
+    <text x="0" y="121" text-anchor="middle" font-size="12" font-weight="bold" fill="#111">Researcher</text>
+  </g>
+
+  <!-- Actor 2: System Administrator (Generalization -> User) -->
+  <g transform="translate(86, 445)">
+    <circle cx="0" cy="0" r="15" fill="#fffdf0" stroke="#333" stroke-width="1.5"/>
+    <line x1="0" y1="15" x2="0" y2="55" stroke="#333" stroke-width="1.5"/>
+    <line x1="-22" y1="30" x2="22" y2="30" stroke="#333" stroke-width="1.5"/>
+    <line x1="0" y1="55" x2="-18" y2="85" stroke="#333" stroke-width="1.5"/>
+    <line x1="0" y1="55" x2="18" y2="85" stroke="#333" stroke-width="1.5"/>
+    <text x="0" y="106" text-anchor="middle" font-size="12" font-weight="bold" fill="#111">System</text>
+    <text x="0" y="121" text-anchor="middle" font-size="12" font-weight="bold" fill="#111">Administrator</text>
+  </g>
+  <!-- Generalization Arrow (Admin inherits from User) -->
+  <line x1="86" y1="422" x2="86" y2="302" stroke="#333" stroke-width="1.4" marker-end="url(#hollow-tri)"/>
+
+  <!-- RIGHT ACTORS -->
+  <!-- Actor 3: Worker Node Agent -->
+  <g transform="translate(955, 225)">
+    <circle cx="0" cy="0" r="15" fill="#fffdf0" stroke="#333" stroke-width="1.5"/>
+    <line x1="0" y1="15" x2="0" y2="55" stroke="#333" stroke-width="1.5"/>
+    <line x1="-22" y1="30" x2="22" y2="30" stroke="#333" stroke-width="1.5"/>
+    <line x1="0" y1="55" x2="-18" y2="85" stroke="#333" stroke-width="1.5"/>
+    <line x1="0" y1="55" x2="18" y2="85" stroke="#333" stroke-width="1.5"/>
+    <text x="0" y="106" text-anchor="middle" font-size="12" font-weight="bold" fill="#111">Worker Node</text>
+    <text x="0" y="121" text-anchor="middle" font-size="12" font-weight="bold" fill="#111">Agent</text>
+  </g>
+
+  <!-- Actor 4: OS Power / Telemetry Subsystem -->
+  <g transform="translate(955, 485)">
+    <circle cx="0" cy="0" r="15" fill="#fffdf0" stroke="#333" stroke-width="1.5"/>
+    <line x1="0" y1="15" x2="0" y2="55" stroke="#333" stroke-width="1.5"/>
+    <line x1="-22" y1="30" x2="22" y2="30" stroke="#333" stroke-width="1.5"/>
+    <line x1="0" y1="55" x2="-18" y2="85" stroke="#333" stroke-width="1.5"/>
+    <line x1="0" y1="55" x2="18" y2="85" stroke="#333" stroke-width="1.5"/>
+    <text x="0" y="106" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#111">OS Telemetry</text>
+    <text x="0" y="121" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#111">(psutil / RAPL)</text>
+  </g>
+
+  <!-- USE CASES (Classic StarUML cream ovals with maroon/dark-gray borders) -->
+  <!-- UC1 -->
+  <ellipse cx="345" cy="148" rx="112" ry="27" fill="#fffde7" stroke="#7a2e2e" stroke-width="1.3"/>
+  <text x="345" y="145" text-anchor="middle" font-size="11.5" fill="#111">Submit Compute</text>
+  <text x="345" y="160" text-anchor="middle" font-size="11.5" fill="#111">Task Batch</text>
+
+  <!-- UC2 -->
+  <ellipse cx="675" cy="148" rx="122" ry="27" fill="#fffde7" stroke="#7a2e2e" stroke-width="1.3"/>
+  <text x="675" y="145" text-anchor="middle" font-size="11.5" fill="#111">Select Scheduling</text>
+  <text x="675" y="160" text-anchor="middle" font-size="11.5" fill="#111">Policy (RR/SJF/EAWS/AI)</text>
+
+  <!-- UC3 -->
+  <ellipse cx="345" cy="245" rx="112" ry="27" fill="#fffde7" stroke="#7a2e2e" stroke-width="1.3"/>
+  <text x="345" y="242" text-anchor="middle" font-size="11.5" fill="#111">Run Multi-Algorithm</text>
+  <text x="345" y="257" text-anchor="middle" font-size="11.5" fill="#111">Benchmark Suite</text>
+
+  <!-- UC4 -->
+  <ellipse cx="675" cy="255" rx="115" ry="27" fill="#fffde7" stroke="#7a2e2e" stroke-width="1.3"/>
+  <text x="675" y="252" text-anchor="middle" font-size="11.5" fill="#111">Execute Assigned</text>
+  <text x="675" y="267" text-anchor="middle" font-size="11.5" fill="#111">CPU Task</text>
+
+  <!-- UC5 -->
+  <ellipse cx="345" cy="345" rx="112" ry="27" fill="#fffde7" stroke="#7a2e2e" stroke-width="1.3"/>
+  <text x="345" y="342" text-anchor="middle" font-size="11.5" fill="#111">View Comparative</text>
+  <text x="345" y="357" text-anchor="middle" font-size="11.5" fill="#111">Charts &amp; Logs</text>
+
+  <!-- UC6 -->
+  <ellipse cx="675" cy="365" rx="115" ry="27" fill="#fffde7" stroke="#7a2e2e" stroke-width="1.3"/>
+  <text x="675" y="362" text-anchor="middle" font-size="11.5" fill="#111">Send Periodic CPU</text>
+  <text x="675" y="377" text-anchor="middle" font-size="11.5" fill="#111">&amp; RAM Heartbeat</text>
+
+  <!-- UC7 -->
+  <ellipse cx="345" cy="455" rx="112" ry="27" fill="#fffde7" stroke="#7a2e2e" stroke-width="1.3"/>
+  <text x="345" y="452" text-anchor="middle" font-size="11.5" fill="#111">Configure Worker</text>
+  <text x="345" y="467" text-anchor="middle" font-size="11.5" fill="#111">Power Envelopes</text>
+
+  <!-- UC8 -->
+  <ellipse cx="675" cy="475" rx="118" ry="27" fill="#fffde7" stroke="#7a2e2e" stroke-width="1.3"/>
+  <text x="675" y="472" text-anchor="middle" font-size="11.5" fill="#111">Estimate Cluster</text>
+  <text x="675" y="487" text-anchor="middle" font-size="11.5" fill="#111">Energy (Fan Model)</text>
+
+  <!-- UC9 -->
+  <ellipse cx="345" cy="560" rx="112" ry="27" fill="#fffde7" stroke="#7a2e2e" stroke-width="1.3"/>
+  <text x="345" y="557" text-anchor="middle" font-size="11.5" fill="#111">Train AI CART</text>
+  <text x="345" y="572" text-anchor="middle" font-size="11.5" fill="#111">Meta-Scheduler</text>
+
+  <!-- UC10 -->
+  <ellipse cx="675" cy="585" rx="118" ry="27" fill="#fffde7" stroke="#7a2e2e" stroke-width="1.3"/>
+  <text x="675" y="582" text-anchor="middle" font-size="11.5" fill="#111">Export SQLite / CSV</text>
+  <text x="675" y="597" text-anchor="middle" font-size="11.5" fill="#111">Experimental Data</text>
+
+  <!-- ASSOCIATIONS (Actor <-> Use Case) -->
+  <line x1="112" y1="196" x2="233" y2="152" stroke="#333" stroke-width="1.2"/>
+  <line x1="112" y1="205" x2="233" y2="242" stroke="#333" stroke-width="1.2"/>
+  <line x1="112" y1="220" x2="235" y2="338" stroke="#333" stroke-width="1.2"/>
+
+  <line x1="112" y1="472" x2="233" y2="458" stroke="#333" stroke-width="1.2"/>
+  <line x1="112" y1="490" x2="233" y2="555" stroke="#333" stroke-width="1.2"/>
+
+  <line x1="930" y1="252" x2="790" y2="255" stroke="#333" stroke-width="1.2"/>
+  <line x1="930" y1="272" x2="790" y2="358" stroke="#333" stroke-width="1.2"/>
+  <line x1="930" y1="505" x2="790" y2="375" stroke="#333" stroke-width="1.2"/>
+  <line x1="930" y1="515" x2="793" y2="480" stroke="#333" stroke-width="1.2"/>
+
+  <!-- <<include>> & <<extend>> RELATIONSHIPS -->
+  <!-- UC1 <<include>> UC2 -->
+  <line x1="457" y1="148" x2="553" y2="148" stroke="#333" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#vee)"/>
+  <text x="505" y="141" text-anchor="middle" font-size="10" fill="#222">«include»</text>
+
+  <!-- UC2 <<include>> UC4 -->
+  <line x1="675" y1="175" x2="675" y2="228" stroke="#333" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#vee)"/>
+  <text x="711" y="205" text-anchor="middle" font-size="10" fill="#222">«include»</text>
+
+  <!-- UC3 <<include>> UC8 -->
+  <line x1="425" y1="265" x2="605" y2="452" stroke="#333" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#vee)"/>
+  <text x="546" y="348" text-anchor="middle" font-size="10" fill="#222">«include»</text>
+
+  <!-- UC10 <<extend>> UC5 -->
+  <line x1="590" y1="564" x2="390" y2="371" stroke="#333" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#vee)"/>
+  <text x="524" y="458" text-anchor="middle" font-size="10" fill="#222">«extend»</text>
+
+  <!-- UC9 <<extend>> UC2 (AI training extends policy selection) -->
+  <path d="M 457,555 L 515,555 L 515,172 L 580,172" fill="none" stroke="#333" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#vee)"/>
+  <text x="515" y="548" text-anchor="middle" font-size="10" fill="#222">«extend»</text>
+</svg>

@@ -1,0 +1,25 @@
+# Python caches
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# LaTeX intermediate build artifacts (keep final PDF and .tex sources)
+report/*.aux
+report/*.log
+report/*.toc
+report/*.lot
+report/*.lof
+report/*.out
+report/*.fls
+report/*.fdb_latexmk
+report/main.pdf
+
+# Separate subject lab manuals & local backups (not part of Major Project repo)
+SA lab manual.docx.odt
+SA_Lab_Manual_Completed.pdf
+Disaster Management Lab Manual.docx.odt
+Disaster_Management_Lab_Manual_PrintReady.pdf
+Documentation/*backup*.odt
+Documentation/COVER PAGE & CERTIFICATES (1).docx

@@ -1,0 +1,71 @@
+% Reusable IIST Letterhead Banner for Front-Matter Pages
+\newcommand{\iistletterhead}{%
+  \noindent
+  \begin{minipage}[c]{0.24\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{assets/iist_logo.png}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.73\linewidth}
+    \centering
+    {\fontsize{11}{13}\selectfont\bfseries \collegename\par}
+    \vspace{2pt}
+    {\fontsize{8}{9.5}\selectfont\bfseries \collegeaddress\par}
+    \vspace{1pt}
+    {\fontsize{8}{9.5}\selectfont\bfseries \collegeaffiliation\par}
+  \end{minipage}
+  \par\vspace{4pt}
+  \noindent\rule{\linewidth}{0.8pt}
+  \par\vspace{10pt}
+}
+
+% Cover Page & Identical Inner Title Page Macro
+\newcommand{\makecoverpage}{%
+  \thispagestyle{empty}
+  \begin{center}
+    \vspace*{0.2cm}
+    {\fontsize{13}{16}\selectfont\bfseries A\par}
+    \vspace{0.15cm}
+    {\fontsize{13}{16}\selectfont\bfseries Major Project Report on\par}
+    \vspace{0.45cm}
+    {\fontsize{16}{21}\selectfont\bfseries \MakeUppercase{\projecttitle}\par}
+    \vspace{0.2cm}
+    {\fontsize{12}{15}\selectfont\itshape \projectsubtitle\par}
+    \vspace{0.55cm}
+    {\fontsize{13}{16}\selectfont\bfseries Submitted to\par}
+    \vspace{0.35cm}
+    \includegraphics[height=3.2cm]{assets/rgpv_logo.jpg}\par
+    \vspace{0.35cm}
+    {\fontsize{13}{16}\selectfont\bfseries \universityname\par}
+    \vspace{0.45cm}
+    {\fontsize{13}{16}\selectfont\bfseries\itshape In partial fulfillment for the award of degree of\par}
+    \vspace{0.3cm}
+    {\fontsize{15}{18}\selectfont\bfseries BACHELOR OF TECHNOLOGY\par}
+    \vspace{0.15cm}
+    {\fontsize{12}{15}\selectfont IN\par}
+    \vspace{0.15cm}
+    {\fontsize{14}{17}\selectfont\bfseries \departmentshort\par}
+    \vspace{0.55cm}
+    {\fontsize{12}{15}\selectfont\bfseries By\par}
+    \vspace{0.25cm}
+    {\fontsize{11.5}{16}\selectfont
+      \studentlineone\par
+      \vspace{4pt}
+      \studentlinetwo\par
+    }
+    \vspace{0.55cm}
+    {\fontsize{10.5}{13}\selectfont\bfseries\itshape Under the Guidance of\par}
+    \vspace{0.25cm}
+    {\fontsize{12}{15}\selectfont\bfseries \guidename\par}
+    {\fontsize{11.5}{14}\selectfont \guidedesignation\par}
+    \vfill
+    \includegraphics[height=1.65cm]{assets/iist_logo.png}\par
+    \vspace{0.2cm}
+    {\fontsize{13.5}{16}\selectfont\bfseries \collegename\par}
+    \vspace{2pt}
+    {\fontsize{9}{11}\selectfont\bfseries \collegeaddress\par}
+    {\fontsize{9}{11}\selectfont\bfseries \collegeaffiliation\par}
+    \vspace{0.25cm}
+    {\fontsize{13}{16}\selectfont\bfseries \sessionterm\par}
+  \end{center}
+  \clearpage
+}

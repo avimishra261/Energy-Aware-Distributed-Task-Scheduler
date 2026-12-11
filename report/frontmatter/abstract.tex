@@ -1,0 +1,14 @@
+% ============================================================================
+% Abstract (Roman page i, <= 200 words, 12pt Times New Roman)
+% ============================================================================
+\thispagestyle{plain}
+\iistletterhead
+\begin{center}
+  {\fontsize{14}{18}\selectfont\bfseries ABSTRACT\par}
+\end{center}
+\addcontentsline{toc}{chapter}{Abstract}
+\vspace{0.4cm}
+
+Distributed computing clusters depend on task scheduling policies to balance latency, processor utilization, and electrical energy consumption. Static policies such as Round Robin and First-Come First-Served ignore node power heterogeneity and background contention, while heuristic policies struggle under dynamically shifting workloads. This project presents an Energy-Aware Distributed Task Scheduler testbed and interactive web application implemented in Python using length-prefixed TCP/JSON sockets, multi-process worker pools, \texttt{psutil} telemetry, and SQLite persistence. Six scheduling algorithms---Round Robin (RR), First-Come First-Served (FCFS), Shortest Job First (SJF), Least Active Tasks (LAT), Energy-Aware Weighted Scheduling (EAWS), and an interpretable CART Decision Tree Meta-Scheduler (AI-Hybrid)---are evaluated across four controlled workloads on Fedora Linux 45. Unprivileged hardware energy reads via Linux Intel RAPL were empirically found restricted (\texttt{PermissionError}, CVE-2020-8694), motivating transparent integration of the Fan--Weber--Barroso power model. Experimental results show EAWS reduces estimated energy by 44.1\% over RR on multi-phase workloads (127.31\,J vs.\ 227.66\,J) and 35.0\% on bimodal bursts (57.99\,J vs.\ 89.15\,J), while AI-Hybrid achieves 1.08\,$\mu$s inference latency and lowest energy on uniform (72.19\,J) and contended heterogeneous (100.53\,J) workloads, alongside honest analysis of small-sample misclassification.
+
+\clearpage

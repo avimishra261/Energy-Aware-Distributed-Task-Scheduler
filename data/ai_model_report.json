@@ -1,0 +1,438 @@
+{
+  "training_episodes": 12,
+  "feature_names": [
+    "task_size_cv",
+    "mean_task_weight",
+    "worker_cpu_std",
+    "worker_power_spread",
+    "queue_pressure"
+  ],
+  "train_accuracy": 0.5833,
+  "loocv_accuracy": 0.0833,
+  "mean_inference_us": 1.078,
+  "class_distribution": {
+    "EAWS": 6,
+    "LAT": 1,
+    "RR": 1,
+    "SJF": 4
+  },
+  "learned_rules": [
+    "IF task_size_cv <= 1.002 AND task_size_cv <= 0.631 AND mean_task_weight <= 3.250 THEN EAWS (n=4)",
+    "IF task_size_cv <= 1.002 AND task_size_cv <= 0.631 AND mean_task_weight > 3.250 THEN EAWS (n=4)",
+    "IF task_size_cv <= 1.002 AND task_size_cv > 0.631 THEN LAT (n=2)",
+    "IF task_size_cv > 1.002 THEN EAWS (n=2)"
+  ],
+  "episodes": [
+    {
+      "episode": "train_uni_1",
+      "features": [
+        0.0,
+        3.0,
+        0.0,
+        0.0,
+        2.0
+      ],
+      "winner": "SJF",
+      "scores": {
+        "RR": {
+          "makespan_s": 3.1311,
+          "avg_completion_s": 1.4216,
+          "total_energy_j": 80.6653
+        },
+        "SJF": {
+          "makespan_s": 2.8329,
+          "avg_completion_s": 1.2117,
+          "total_energy_j": 68.1342
+        },
+        "LAT": {
+          "makespan_s": 3.2335,
+          "avg_completion_s": 1.4533,
+          "total_energy_j": 79.6274
+        },
+        "EAWS": {
+          "makespan_s": 2.8418,
+          "avg_completion_s": 1.3498,
+          "total_energy_j": 70.1516
+        }
+      }
+    },
+    {
+      "episode": "train_uni_2",
+      "features": [
+        0.0,
+        2.0,
+        0.0,
+        0.0,
+        2.0
+      ],
+      "winner": "EAWS",
+      "scores": {
+        "RR": {
+          "makespan_s": 2.6015,
+          "avg_completion_s": 1.1659,
+          "total_energy_j": 63.4982
+        },
+        "SJF": {
+          "makespan_s": 2.6564,
+          "avg_completion_s": 1.1393,
+          "total_energy_j": 64.2588
+        },
+        "LAT": {
+          "makespan_s": 2.1181,
+          "avg_completion_s": 0.966,
+          "total_energy_j": 53.0615
+        },
+        "EAWS": {
+          "makespan_s": 2.0238,
+          "avg_completion_s": 0.8942,
+          "total_energy_j": 52.6569
+        }
+      }
+    },
+    {
+      "episode": "train_uni_3",
+      "features": [
+        0.0,
+        4.0,
+        0.0,
+        0.0,
+        2.0
+      ],
+      "winner": "RR",
+      "scores": {
+        "RR": {
+          "makespan_s": 3.7439,
+          "avg_completion_s": 1.778,
+          "total_energy_j": 93.6903
+        },
+        "SJF": {
+          "makespan_s": 3.8903,
+          "avg_completion_s": 1.7271,
+          "total_energy_j": 97.3741
+        },
+        "LAT": {
+          "makespan_s": 3.9311,
+          "avg_completion_s": 1.8632,
+          "total_energy_j": 96.0982
+        },
+        "EAWS": {
+          "makespan_s": 3.8867,
+          "avg_completion_s": 1.8264,
+          "total_energy_j": 94.3299
+        }
+      }
+    },
+    {
+      "episode": "train_uni_4",
+      "features": [
+        0.0,
+        3.0,
+        0.0,
+        0.0,
+        2.0
+      ],
+      "winner": "EAWS",
+      "scores": {
+        "RR": {
+          "makespan_s": 2.8699,
+          "avg_completion_s": 1.3262,
+          "total_energy_j": 71.5842
+        },
+        "SJF": {
+          "makespan_s": 2.7182,
+          "avg_completion_s": 1.1929,
+          "total_energy_j": 66.3313
+        },
+        "LAT": {
+          "makespan_s": 2.6982,
+          "avg_completion_s": 1.2931,
+          "total_energy_j": 68.2351
+        },
+        "EAWS": {
+          "makespan_s": 1.647,
+          "avg_completion_s": 0.8867,
+          "total_energy_j": 35.8075
+        }
+      }
+    },
+    {
+      "episode": "train_bim_1",
+      "features": [
+        0.989949,
+        3.333333,
+        0.0,
+        0.0,
+        2.25
+      ],
+      "winner": "SJF",
+      "scores": {
+        "RR": {
+          "makespan_s": 1.7432,
+          "avg_completion_s": 0.8732,
+          "total_energy_j": 40.6299
+        },
+        "SJF": {
+          "makespan_s": 1.6823,
+          "avg_completion_s": 0.6535,
+          "total_energy_j": 40.2418
+        },
+        "LAT": {
+          "makespan_s": 1.6316,
+          "avg_completion_s": 0.8789,
+          "total_energy_j": 38.4194
+        },
+        "EAWS": {
+          "makespan_s": 1.7447,
+          "avg_completion_s": 0.7353,
+          "total_energy_j": 43.1321
+        }
+      }
+    },
+    {
+      "episode": "train_bim_2",
+      "features": [
+        0.942809,
+        3.0,
+        0.0,
+        0.0,
+        2.25
+      ],
+      "winner": "LAT",
+      "scores": {
+        "RR": {
+          "makespan_s": 1.8375,
+          "avg_completion_s": 0.9977,
+          "total_energy_j": 44.0999
+        },
+        "SJF": {
+          "makespan_s": 2.4968,
+          "avg_completion_s": 0.9791,
+          "total_energy_j": 56.6667
+        },
+        "LAT": {
+          "makespan_s": 1.5499,
+          "avg_completion_s": 0.7935,
+          "total_energy_j": 36.3156
+        },
+        "EAWS": {
+          "makespan_s": 1.7906,
+          "avg_completion_s": 0.7153,
+          "total_energy_j": 42.3711
+        }
+      }
+    },
+    {
+      "episode": "train_bim_3",
+      "features": [
+        1.034087,
+        3.05,
+        0.0,
+        0.0,
+        2.5
+      ],
+      "winner": "EAWS",
+      "scores": {
+        "RR": {
+          "makespan_s": 1.9776,
+          "avg_completion_s": 1.0445,
+          "total_energy_j": 46.5902
+        },
+        "SJF": {
+          "makespan_s": 2.1461,
+          "avg_completion_s": 0.7988,
+          "total_energy_j": 48.7416
+        },
+        "LAT": {
+          "makespan_s": 2.3847,
+          "avg_completion_s": 1.2149,
+          "total_energy_j": 54.9475
+        },
+        "EAWS": {
+          "makespan_s": 1.889,
+          "avg_completion_s": 0.7993,
+          "total_energy_j": 43.6892
+        }
+      }
+    },
+    {
+      "episode": "train_bim_4",
+      "features": [
+        1.013979,
+        2.95,
+        0.0,
+        0.0,
+        2.5
+      ],
+      "winner": "EAWS",
+      "scores": {
+        "RR": {
+          "makespan_s": 1.7944,
+          "avg_completion_s": 0.9314,
+          "total_energy_j": 42.1909
+        },
+        "SJF": {
+          "makespan_s": 2.5364,
+          "avg_completion_s": 0.8532,
+          "total_energy_j": 55.507
+        },
+        "LAT": {
+          "makespan_s": 1.8294,
+          "avg_completion_s": 1.0468,
+          "total_energy_j": 45.1084
+        },
+        "EAWS": {
+          "makespan_s": 1.8514,
+          "avg_completion_s": 0.7347,
+          "total_energy_j": 45.075
+        }
+      }
+    },
+    {
+      "episode": "train_het_1",
+      "features": [
+        0.0,
+        3.0,
+        19.485572,
+        3.9,
+        2.285714
+      ],
+      "winner": "SJF",
+      "scores": {
+        "RR": {
+          "makespan_s": 3.9158,
+          "avg_completion_s": 2.0663,
+          "total_energy_j": 112.3236
+        },
+        "SJF": {
+          "makespan_s": 3.6026,
+          "avg_completion_s": 1.5912,
+          "total_energy_j": 107.4428
+        },
+        "LAT": {
+          "makespan_s": 3.8243,
+          "avg_completion_s": 2.3657,
+          "total_energy_j": 113.0695
+        },
+        "EAWS": {
+          "makespan_s": 3.7345,
+          "avg_completion_s": 1.9749,
+          "total_energy_j": 110.0315
+        }
+      }
+    },
+    {
+      "episode": "train_het_2",
+      "features": [
+        0.319438,
+        3.5,
+        19.485572,
+        3.9,
+        2.285714
+      ],
+      "winner": "EAWS",
+      "scores": {
+        "RR": {
+          "makespan_s": 4.6076,
+          "avg_completion_s": 2.2976,
+          "total_energy_j": 131.3743
+        },
+        "SJF": {
+          "makespan_s": 2.2884,
+          "avg_completion_s": 1.1627,
+          "total_energy_j": 70.7335
+        },
+        "LAT": {
+          "makespan_s": 4.3135,
+          "avg_completion_s": 2.6101,
+          "total_energy_j": 124.8773
+        },
+        "EAWS": {
+          "makespan_s": 2.0692,
+          "avg_completion_s": 1.0987,
+          "total_energy_j": 58.7792
+        }
+      }
+    },
+    {
+      "episode": "train_het_3",
+      "features": [
+        0.319438,
+        3.5,
+        19.485572,
+        3.9,
+        2.285714
+      ],
+      "winner": "SJF",
+      "scores": {
+        "RR": {
+          "makespan_s": 4.4786,
+          "avg_completion_s": 2.1343,
+          "total_energy_j": 131.4977
+        },
+        "SJF": {
+          "makespan_s": 2.6571,
+          "avg_completion_s": 1.1524,
+          "total_energy_j": 77.6119
+        },
+        "LAT": {
+          "makespan_s": 4.7224,
+          "avg_completion_s": 2.7089,
+          "total_energy_j": 138.854
+        },
+        "EAWS": {
+          "makespan_s": 3.5176,
+          "avg_completion_s": 1.5325,
+          "total_energy_j": 96.5512
+        }
+      }
+    },
+    {
+      "episode": "train_het_4",
+      "features": [
+        0.319438,
+        3.5,
+        19.485572,
+        3.9,
+        2.285714
+      ],
+      "winner": "EAWS",
+      "scores": {
+        "RR": {
+          "makespan_s": 4.4927,
+          "avg_completion_s": 2.2134,
+          "total_energy_j": 132.6905
+        },
+        "SJF": {
+          "makespan_s": 3.6488,
+          "avg_completion_s": 1.6061,
+          "total_energy_j": 112.1171
+        },
+        "LAT": {
+          "makespan_s": 3.882,
+          "avg_completion_s": 2.3031,
+          "total_energy_j": 116.7484
+        },
+        "EAWS": {
+          "makespan_s": 3.0938,
+          "avg_completion_s": 1.4743,
+          "total_energy_j": 86.9624
+        }
+      }
+    }
+  ],
+  "runtime_policy_breakdown": {
+    "W1": {
+      "AI->EAWS": 24
+    },
+    "W2": {
+      "AI->EAWS": 22,
+      "AI->LAT": 6
+    },
+    "W3": {
+      "AI->EAWS": 24
+    },
+    "W4": {
+      "AI->EAWS": 32
+    }
+  }
+}

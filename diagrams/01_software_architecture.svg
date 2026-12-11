@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="720" viewBox="0 0 1120 720">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2c3e50"/>
+    </marker>
+    <marker id="arrow-open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#2c3e50" stroke-width="1.3"/>
+    </marker>
+  </defs>
+
+  <!-- UML 2.5 Outer Frame -->
+  <rect x="12" y="12" width="1096" height="696" fill="#ffffff" stroke="#555555" stroke-width="1.2"/>
+  <polygon points="12,12 375,12 375,32 362,42 12,42" fill="#f2f4f7" stroke="#555555" stroke-width="1.2"/>
+  <text x="22" y="31" font-size="13" fill="#1a1a1a"><tspan font-weight="bold">arch</tspan>  Energy-Aware Distributed Task Scheduler</text>
+
+  <!-- TIER 1: PRESENTATION & CLIENT TIER -->
+  <rect x="34" y="58" width="1052" height="104" fill="#fafafa" stroke="#888888" stroke-width="1" stroke-dasharray="5,4"/>
+  <text x="46" y="75" font-size="11" font-weight="bold" fill="#444444">PRESENTATION &amp; CLIENT LAYER</text>
+
+  <rect x="75" y="88" width="270" height="58" fill="#fffdf0" stroke="#4a4a4a" stroke-width="1.2"/>
+  <text x="210" y="109" text-anchor="middle" font-size="12" font-weight="bold" fill="#111">Web Dashboard UI</text>
+  <text x="210" y="126" text-anchor="middle" font-size="10.5" fill="#444">HTML5 / CSS3 / SVG Charts (Browser)</text>
+  <text x="210" y="140" text-anchor="middle" font-size="10" fill="#666">Cluster View | Job Runner | Analytics</text>
+
+  <rect x="425" y="88" width="270" height="58" fill="#fffdf0" stroke="#4a4a4a" stroke-width="1.2"/>
+  <text x="560" y="109" text-anchor="middle" font-size="12" font-weight="bold" fill="#111">HTTP / REST API Server</text>
+  <text x="560" y="126" text-anchor="middle" font-size="10.5" fill="#444">src/dashboard.py (ThreadingHTTPServer)</text>
+  <text x="560" y="140" text-anchor="middle" font-size="10" fill="#666">/api/status  /api/submit  /api/experiments</text>
+
+  <rect x="775" y="88" width="270" height="58" fill="#fffdf0" stroke="#4a4a4a" stroke-width="1.2"/>
+  <text x="910" y="109" text-anchor="middle" font-size="12" font-weight="bold" fill="#111">Benchmark Runner CLI</text>
+  <text x="910" y="126" text-anchor="middle" font-size="10.5" fill="#444">src/benchmark.py (W1-W4 Harness)</text>
+  <text x="910" y="140" text-anchor="middle" font-size="10" fill="#666">Disjoint Seeds (100-111 Train, 201-204 Test)</text>
+
+  <line x1="345" y1="117" x2="425" y2="117" stroke="#2c3e50" stroke-width="1.3" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+  <text x="385" y="111" text-anchor="middle" font-size="9.5" fill="#333">HTTP/JSON</text>
+
+  <!-- TIER 2: MASTER COORDINATOR & SCHEDULING ENGINE -->
+  <rect x="34" y="186" width="1052" height="196" fill="#fafafa" stroke="#888888" stroke-width="1" stroke-dasharray="5,4"/>
+  <text x="46" y="203" font-size="11" font-weight="bold" fill="#444444">MASTER COORDINATOR &amp; PLUGGABLE SCHEDULING LAYER (src/master.py)</text>
+
+  <!-- Task Queue & Dispatcher -->
+  <rect x="58" y="218" width="250" height="148" fill="#f4f8fc" stroke="#2c4a6b" stroke-width="1.2"/>
+  <text x="183" y="238" text-anchor="middle" font-size="12" font-weight="bold" fill="#111">Master Coordinator Core</text>
+  <line x1="58" y1="246" x2="308" y2="246" stroke="#2c4a6b" stroke-width="0.8"/>
+  <rect x="74" y="256" width="218" height="30" fill="#ffffff" stroke="#5b7a99" stroke-width="1"/>
+  <text x="183" y="275" text-anchor="middle" font-size="10.5" fill="#222">Pending &amp; In-Flight Task Queues</text>
+  <rect x="74" y="294" width="218" height="30" fill="#ffffff" stroke="#5b7a99" stroke-width="1"/>
+  <text x="183" y="313" text-anchor="middle" font-size="10.5" fill="#222">Dispatch Loop (perf_counter_ns)</text>
+  <rect x="74" y="330" width="218" height="28" fill="#ffffff" stroke="#5b7a99" stroke-width="1"/>
+  <text x="183" y="348" text-anchor="middle" font-size="10.5" fill="#222">Worker Registry &amp; Telemetry Cache</text>
+
+  <!-- Pluggable Scheduler Engine -->
+  <rect x="352" y="218" width="430" height="148" fill="#fffdf0" stroke="#6b532c" stroke-width="1.2"/>
+  <text x="567" y="238" text-anchor="middle" font-size="12" font-weight="bold" fill="#111">Pluggable Scheduling Engine (src/schedulers.py)</text>
+  <line x1="352" y1="246" x2="782" y2="246" stroke="#6b532c" stroke-width="0.8"/>
+  <text x="567" y="261" text-anchor="middle" font-size="10" font-style="italic" fill="#555">«interface» BaseScheduler.select(pending_tasks, workers)</text>
+
+  <rect x="368" y="272" width="90" height="36" fill="#ffffff" stroke="#666" stroke-width="1"/>
+  <text x="413" y="288" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#111">RR</text>
+  <text x="413" y="301" text-anchor="middle" font-size="9" fill="#555">Round Robin</text>
+
+  <rect x="468" y="272" width="90" height="36" fill="#ffffff" stroke="#666" stroke-width="1"/>
+  <text x="513" y="288" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#111">FCFS</text>
+  <text x="513" y="301" text-anchor="middle" font-size="9" fill="#555">FIFO Queue</text>
+
+  <rect x="568" y="272" width="90" height="36" fill="#ffffff" stroke="#666" stroke-width="1"/>
+  <text x="613" y="288" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#111">SJF</text>
+  <text x="613" y="301" text-anchor="middle" font-size="9" fill="#555">Shortest Job</text>
+
+  <rect x="668" y="272" width="98" height="36" fill="#ffffff" stroke="#666" stroke-width="1"/>
+  <text x="717" y="288" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#111">LAT</text>
+  <text x="717" y="301" text-anchor="middle" font-size="9" fill="#555">Least Active</text>
+
+  <rect x="368" y="318" width="190" height="38" fill="#eef6ee" stroke="#2d6a3e" stroke-width="1.1"/>
+  <text x="463" y="334" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#111">EAWS (Resource &amp; Energy)</text>
+  <text x="463" y="348" text-anchor="middle" font-size="9" fill="#444">CPU% + Load/Cap + Marginal ΔP</text>
+
+  <rect x="572" y="318" width="194" height="38" fill="#f3eef9" stroke="#5a3b82" stroke-width="1.1"/>
+  <text x="669" y="334" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#111">AI-Hybrid Meta-Scheduler</text>
+  <text x="669" y="348" text-anchor="middle" font-size="9" fill="#444">NumPy CART Tree (src/ai_scheduler.py)</text>
+
+  <!-- Energy Engine -->
+  <rect x="822" y="218" width="244" height="148" fill="#f2f8f4" stroke="#2e6b4a" stroke-width="1.2"/>
+  <text x="944" y="238" text-anchor="middle" font-size="12" font-weight="bold" fill="#111">Energy &amp; Power Module</text>
+  <line x1="822" y1="246" x2="1066" y2="246" stroke="#2e6b4a" stroke-width="0.8"/>
+  <text x="944" y="264" text-anchor="middle" font-size="10" fill="#333">src/energy.py</text>
+  <rect x="836" y="274" width="216" height="36" fill="#ffffff" stroke="#5c8a70" stroke-width="1"/>
+  <text x="944" y="290" text-anchor="middle" font-size="10" font-weight="bold" fill="#111">Linux RAPL Sysfs Probe</text>
+  <text x="944" y="303" text-anchor="middle" font-size="9" fill="#555">/sys/class/powercap/intel-rapl:0</text>
+  <rect x="836" y="318" width="216" height="38" fill="#ffffff" stroke="#5c8a70" stroke-width="1"/>
+  <text x="944" y="334" text-anchor="middle" font-size="10" font-weight="bold" fill="#111">Fan-Weber-Barroso Model</text>
+  <text x="944" y="347" text-anchor="middle" font-size="9" fill="#555">P(u) = P_idle + (P_max-P_idle)(2u-u^1.4)</text>
+
+  <!-- Connectors Tier 1 -> Tier 2 -->
+  <path d="M 560,146 L 560,170 L 183,170 L 183,218" fill="none" stroke="#2c3e50" stroke-width="1.3" marker-end="url(#arrow)"/>
+  <path d="M 910,146 L 910,170 L 235,170 L 235,218" fill="none" stroke="#2c3e50" stroke-width="1.3" marker-end="url(#arrow)"/>
+  <line x1="308" y1="292" x2="352" y2="292" stroke="#2c3e50" stroke-width="1.3" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+  <line x1="782" y1="292" x2="822" y2="292" stroke="#2c3e50" stroke-width="1.3" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+
+  <!-- TIER 3: COMMUNICATION BUS -->
+  <rect x="34" y="400" width="690" height="44" fill="#edf2f7" stroke="#2c3e50" stroke-width="1.3"/>
+  <text x="379" y="420" text-anchor="middle" font-size="11" font-weight="bold" fill="#1a202c">TCP/IP SOCKET COMMUNICATION BUS (src/protocol.py — 4-Byte Framed JSON)</text>
+  <text x="379" y="435" text-anchor="middle" font-size="9.5" fill="#4a5568">REGISTER  |  HEARTBEAT (120 ms)  |  TASK_ASSIGN  |  TASK_RESULT  |  SHUTDOWN</text>
+
+  <line x1="183" y1="366" x2="183" y2="400" stroke="#2c3e50" stroke-width="1.3" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+
+  <!-- TIER 4: WORKER EXECUTION LAYER -->
+  <rect x="34" y="464" width="690" height="122" fill="#fafafa" stroke="#888888" stroke-width="1" stroke-dasharray="5,4"/>
+  <text x="46" y="481" font-size="11" font-weight="bold" fill="#444444">DISTRIBUTED WORKER EXECUTION LAYER (src/worker.py &amp; src/tasks.py)</text>
+
+  <!-- Worker 1 -->
+  <rect x="52" y="494" width="152" height="78" fill="#fff8f0" stroke="#8a5a2b" stroke-width="1.2"/>
+  <text x="128" y="512" text-anchor="middle" font-size="11" font-weight="bold" fill="#111">Worker W1 (Process)</text>
+  <text x="128" y="527" text-anchor="middle" font-size="9.5" fill="#444">ThreadPoolExecutor</text>
+  <text x="128" y="541" text-anchor="middle" font-size="9.5" fill="#444">psutil Heartbeat (120ms)</text>
+  <text x="128" y="555" text-anchor="middle" font-size="9" fill="#7a3e00">Cap: 0.55x | 4.2-12.5W</text>
+  <line x1="128" y1="444" x2="128" y2="494" stroke="#2c3e50" stroke-width="1.2" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+
+  <!-- Worker 2 -->
+  <rect x="218" y="494" width="152" height="78" fill="#ffffff" stroke="#4a4a4a" stroke-width="1.2"/>
+  <text x="294" y="512" text-anchor="middle" font-size="11" font-weight="bold" fill="#111">Worker W2 (Process)</text>
+  <text x="294" y="527" text-anchor="middle" font-size="9.5" fill="#444">ThreadPoolExecutor</text>
+  <text x="294" y="541" text-anchor="middle" font-size="9.5" fill="#444">psutil Heartbeat (120ms)</text>
+  <text x="294" y="555" text-anchor="middle" font-size="9" fill="#555">Cap: 0.85x | 2.5-8.5W</text>
+  <line x1="294" y1="444" x2="294" y2="494" stroke="#2c3e50" stroke-width="1.2" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+
+  <!-- Worker 3 -->
+  <rect x="384" y="494" width="152" height="78" fill="#f4fbf6" stroke="#2d6a3e" stroke-width="1.2"/>
+  <text x="460" y="512" text-anchor="middle" font-size="11" font-weight="bold" fill="#111">Worker W3 (Process)</text>
+  <text x="460" y="527" text-anchor="middle" font-size="9.5" fill="#444">ThreadPoolExecutor</text>
+  <text x="460" y="541" text-anchor="middle" font-size="9.5" fill="#444">psutil Heartbeat (120ms)</text>
+  <text x="460" y="555" text-anchor="middle" font-size="9" fill="#2d6a3e">Cap: 1.00x | 1.6-6.0W</text>
+  <line x1="460" y1="444" x2="460" y2="494" stroke="#2c3e50" stroke-width="1.2" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+
+  <!-- Worker 4 -->
+  <rect x="550" y="494" width="156" height="78" fill="#f4fbf6" stroke="#2d6a3e" stroke-width="1.2"/>
+  <text x="628" y="512" text-anchor="middle" font-size="11" font-weight="bold" fill="#111">Worker W4 (Process)</text>
+  <text x="628" y="527" text-anchor="middle" font-size="9.5" fill="#444">ThreadPoolExecutor</text>
+  <text x="628" y="541" text-anchor="middle" font-size="9.5" fill="#444">psutil Heartbeat (120ms)</text>
+  <text x="628" y="555" text-anchor="middle" font-size="9" fill="#2d6a3e">Cap: 1.00x | 1.6-6.0W</text>
+  <line x1="628" y1="444" x2="628" y2="494" stroke="#2c3e50" stroke-width="1.2" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+
+  <!-- TIER 5: PERSISTENCE LAYER (Right Side Bottom) -->
+  <rect x="744" y="464" width="342" height="122" fill="#fafafa" stroke="#888888" stroke-width="1" stroke-dasharray="5,4"/>
+  <text x="756" y="481" font-size="11" font-weight="bold" fill="#444444">PERSISTENCE &amp; ANALYTICS LAYER</text>
+
+  <!-- Cylinder SQLite DB -->
+  <path d="M 766,506 A 58,10 0 0,1 882,506 L 882,562 A 58,10 0 0,1 766,562 Z" fill="#fffdf0" stroke="#4a4a4a" stroke-width="1.2"/>
+  <ellipse cx="824" cy="506" rx="58" ry="10" fill="#f5f0d8" stroke="#4a4a4a" stroke-width="1.2"/>
+  <text x="824" y="532" text-anchor="middle" font-size="11" font-weight="bold" fill="#111">SQLite 3</text>
+  <text x="824" y="547" text-anchor="middle" font-size="9.5" fill="#444">scheduler.db</text>
+  <text x="824" y="560" text-anchor="middle" font-size="8.5" fill="#666">(6 Normalized Tables)</text>
+
+  <rect x="904" y="496" width="164" height="74" fill="#ffffff" stroke="#4a4a4a" stroke-width="1.2"/>
+  <text x="986" y="515" text-anchor="middle" font-size="11" font-weight="bold" fill="#111">Structured Exports</text>
+  <line x1="904" y1="522" x2="1068" y2="522" stroke="#999" stroke-width="0.7"/>
+  <text x="986" y="537" text-anchor="middle" font-size="9.5" fill="#333">benchmark_summary.csv</text>
+  <text x="986" y="550" text-anchor="middle" font-size="9.5" fill="#333">ai_model_report.json</text>
+  <text x="986" y="563" text-anchor="middle" font-size="9.5" fill="#333">report/data/*.dat</text>
+
+  <path d="M 944,366 L 944,392 L 824,392 L 824,496" fill="none" stroke="#2c3e50" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+  <line x1="882" y1="534" x2="904" y2="534" stroke="#2c3e50" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+  <!-- Footer Legend Bar -->
+  <rect x="34" y="606" width="1052" height="84" fill="#f9fafb" stroke="#cccccc" stroke-width="1"/>
+  <text x="50" y="626" font-size="11" font-weight="bold" fill="#222">ARCHITECTURAL NOTES &amp; RUNTIME CONTRACTS</text>
+  <text x="50" y="644" font-size="10.5" fill="#444">1. Compute Kernels (src/tasks.py): Deterministic NumPy Matrix Multiplication, Segmented Prime Sieve, and Monte Carlo Pi Estimation (GIL-releasing C/BLAS).</text>
+  <text x="50" y="661" font-size="10.5" fill="#444">2. Scheduling Overhead: Measured via time.perf_counter_ns(); ranges from 3.90 us (RR) to 71.94 us (EAWS), with CART tree inference at 1.08 us.</text>
+  <text x="50" y="678" font-size="10.5" fill="#444">3. Environment: Verified on Fedora Linux 45 (AMD Ryzen AI 5 330, 4C/8T, Python 3.15.2, psutil 7.2.2, NumPy 2.5.5, SQLite 3).</text>
+</svg>

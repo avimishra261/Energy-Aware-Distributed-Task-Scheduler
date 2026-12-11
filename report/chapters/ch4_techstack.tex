@@ -1,0 +1,57 @@
+\chapter{Technology Stack}\label{ch:techstack}
+
+The technology stack was chosen to prioritize distributed systems transparency, zero external service bloat, low runtime overhead, and full compatibility with Fedora Linux 45. Table~\ref{tab:techstack} summarizes each architectural layer and its engineering rationale.
+
+\begin{table}[H]
+  \centering
+  \caption{Comprehensive Technology Stack Mapping by Layer}
+  \label{tab:techstack}
+  \begin{tabularx}{\linewidth}{@{}l l X@{}}
+    \toprule
+    \textbf{System Layer} & \textbf{Technology} & \textbf{Architectural Justification} \\
+    \midrule
+    Front-End UI & HTML5, CSS3, Embedded SVG & Crisp, zero-build, print-friendly light-theme dashboard with live SVG comparative charts. \\
+    Web Server & Python \texttt{ThreadingHTTPServer} & Lightweight built-in concurrent HTTP server with JSON REST endpoints and form job submission. \\
+    Transport Layer & Python TCP \texttt{socket} + \texttt{struct} & Exposes raw framing, timeouts, and concurrency without hiding behavior behind heavy RPC frameworks~\cite{python_socket}. \\
+    Concurrency & \texttt{multiprocessing} + \texttt{threading} & True OS process isolation across 4 workers paired with non-blocking Master reader/dispatch threads. \\
+    Monitoring & \texttt{psutil} 7.2.2 + Linux \texttt{powercap} & Accurate per-process CPU sampling~\cite{psutil_docs} and empirical RAPL hardware counter inspection~\cite{linux_powercap}. \\
+    AI / Analytics & Pure-NumPy CART Decision Tree & Deterministic Gini-splitting classifier~\cite{numpy_docs} achieving microsecond inference with human-readable rules. \\
+    Persistence & SQLite 3 + CSV + \texttt{.dat} & ACID relational logging~\cite{sqlite_docs} across 6 normalized tables plus direct export to PGFPlots. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Front-End Technology}
+The front-end application layer is implemented using semantic HTML5, modern CSS Grid layout, and dynamically generated Scalable Vector Graphics (SVG) charts served directly by \texttt{src/dashboard.py}. Avoiding heavy JavaScript bundlers ensures instant page loads, zero dependency drift, and deterministic rendering during automated browser inspection. The interface exposes two dedicated views:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Cluster Overview \& Job Runner:} Displays active node count, benchmark totals, AI inference latency, per-worker CPU utilization gauges, power envelopes, an interactive batch-execution form, and the latest Master scheduling decision audit log.
+  \item \textbf{Comparative Study \& AI Analytics:} Renders grouped SVG bar charts comparing all six algorithms across W1--W4, prints the learned CART IF--THEN rules, details runtime sub-policy switching counts, and tabulates all SQLite experiment records.
+\end{itemize}
+
+\section{Back-End Technology}
+The back-end core is written entirely in modular Python 3.15.2 across \path{src/master.py}, \path{src/worker.py}, \path{src/schedulers.py}, \path{src/tasks.py}, \path{src/energy.py}, and \path{src/ai_scheduler.py}. Each Worker runs as an independent spawned OS process via \path{multiprocessing.get_context("spawn")}, managing an internal \texttt{ThreadPoolExecutor} for parallel task execution and a background daemon thread for 120\,ms \texttt{psutil} heartbeats. The Master runs an asynchronous accept loop, per-worker socket reader threads protected by fine-grained mutex locks, and a high-precision dispatch loop timed using \path{time.perf_counter_ns()}.
+
+\section{Database}\label{sec:database}
+Rather than relying solely on flat text logs or deploying an external database server, all structured experimental artifacts are persisted in a local relational \textbf{SQLite 3} database~\cite{sqlite_docs} (\path{data/scheduler.db}) with foreign-key enforcement (\texttt{PRAGMA foreign\_keys = ON}). Six normalized tables---\texttt{experiment\_runs}, \texttt{worker\_nodes}, \texttt{tasks}, \texttt{scheduling\_decisions}, \texttt{resource\_metrics}, and \texttt{energy\_estimates}---capture every scheduling action, worker telemetry sample, and per-node energy integration result. Companion CSV exports (\path{benchmark_summary.csv}, \path{task_logs.csv}, \path{worker_telemetry.csv}) and PGFPlots \texttt{.dat} tables are generated automatically from the same run objects.
+
+\section{APIs and Other Tools}\label{sec:apis}
+The web prototype exposes clean HTTP/JSON REST endpoints alongside its HTML views, summarized in Table~\ref{tab:apis}.
+
+\begin{table}[H]
+  \centering
+  \caption{Internal HTTP/JSON REST API Endpoints of the Web Prototype}
+  \label{tab:apis}
+  \begin{tabularx}{\linewidth}{@{}l l X@{}}
+    \toprule
+    \textbf{Method} & \textbf{Endpoint Path} & \textbf{Description / JSON Response} \\
+    \midrule
+    \texttt{GET} & \texttt{/api/status} & Host OS, CPU/RAM specifications, and live RAPL permission probe status. \\
+    \texttt{GET} & \texttt{/api/experiments} & Complete ordered list of all recorded rows in \texttt{experiment\_runs}. \\
+    \texttt{GET} & \texttt{/api/telemetry} & Per-worker energy (J), average power (W), and peak/average CPU\% telemetry. \\
+    \texttt{GET} & \texttt{/api/ai\_model} & CART training accuracy, LOOCV accuracy, mean inference ($\mu$s), and IF--THEN rules. \\
+    \texttt{POST} & \texttt{/api/submit} & Triggers a live distributed batch run on the Master--Worker engine and persists results. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Development version control is managed with Git, and system verification leverages headless Google Chrome for UI rendering and TeX Live (\texttt{pdflatex}, TikZ, PGFPlots, \texttt{pgfgantt}) for publication-quality report generation.

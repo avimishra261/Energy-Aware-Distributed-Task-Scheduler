@@ -1,0 +1,472 @@
+\chapter{Result Analysis}\label{ch:results}
+
+\section{Comparative Study of Results}
+All experiments were executed directly on the Fedora Linux 45 workstation testbed using four independent worker processes communicating with the Master Coordinator over localhost TCP sockets. To ensure zero test-data leakage, the AI-Hybrid CART Decision Tree was trained exclusively on 12 disjoint episodes (seeds 100--111), whereas all comparative evaluations used unseen test seeds (201--204). Table~\ref{tab:workloads} defines the four controlled experimental workloads.
+
+\begin{table}[H]
+  \centering
+  \caption{Controlled Experimental Workload Scenarios (W1--W4)}
+  \label{tab:workloads}
+  \begin{tabularx}{\linewidth}{@{}c l c c X@{}}
+    \toprule
+    \textbf{ID} & \textbf{Workload Name} & \textbf{Tasks} & \textbf{Cluster Type} & \textbf{Experimental Purpose} \\
+    \midrule
+    W1 & Uniform Homogeneous & 24 & 4$\times$ (1.0x, 2.1--7.0\,W) & Baseline steady-state throughput and overhead \\
+    W2 & Bimodal Mixed (Convoy) & 28 & 4$\times$ (1.0x, 2.1--7.0\,W) & Tests convoy effect (8 heavy tasks before 20 short tasks) \\
+    W3 & Heterogeneous \& Contended & 24 & W1 legacy (0.55x, 45\% bg) & Tests sensitivity to node TDP skew and background CPU load \\
+    W4 & Multi-Phase Dynamic & 32 & Heterogeneous, 2 waves & Evaluates adaptive runtime behavior across shifting bursts \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+The complete measured experimental matrix recorded in \texttt{data/scheduler.db} and exported to \texttt{data/benchmark\_summary.csv} is presented in Table~\ref{tab:benchmark_matrix}. Energy figures represent transparent trapezoidal integrations of the Fan--Weber--Barroso power model~\cite{fan2007} over live \texttt{psutil} CPU traces.
+
+\begin{table}[H]
+  \centering
+  \caption{Measured Comparative Performance Metrics Across All Six Algorithms (W1--W4)}
+  \label{tab:benchmark_matrix}
+  \begin{adjustbox}{max width=\linewidth}
+  \small
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabular}{@{}c l r r r r r r r@{}}
+    \toprule
+    \textbf{WL} & \textbf{Algorithm} & \textbf{Makespan (s)} & \textbf{Avg Comp (s)} & \textbf{Avg Wait (s)} & \textbf{Tput (t/s)} & \textbf{Fairness} & \textbf{Ovhd ($\mu$s)} & \textbf{Energy (J)} \\
+    \midrule
+    \multirow{6}{*}{W1}
+      & RR        & 3.793 & 2.062 & 0.001 &  6.33 & 1.000 &  4.24 & 100.01 \\
+      & FCFS      & 3.572 & 1.720 & 0.587 &  6.72 & 0.791 & 20.53 &  95.00 \\
+      & SJF       & 3.581 & 1.695 & 0.570 &  6.70 & 0.868 & 41.26 &  91.79 \\
+      & LAT       & 3.298 & 1.724 & 0.147 &  7.28 & 0.986 & 13.61 &  82.58 \\
+      & EAWS      & 3.401 & 1.554 & 0.259 &  7.06 & 0.986 & 60.48 &  81.29 \\
+      & AI-Hybrid & \textbf{3.002} & \textbf{1.546} & 0.260 & \textbf{7.99} & 0.878 & 71.41 & \textbf{72.19} \\
+    \midrule
+    \multirow{6}{*}{W2}
+      & RR        & 3.621 & 1.498 & 0.001 &  7.73 & 1.000 &  3.96 &  89.15 \\
+      & FCFS      & 4.111 & 1.459 & 0.635 &  6.81 & 0.994 & 19.35 & 100.86 \\
+      & SJF       & 3.428 & 0.997 & 0.351 &  8.17 & 0.845 & 37.17 &  83.22 \\
+      & LAT       & 3.966 & 1.663 & 0.270 &  7.06 & 0.996 & 23.38 &  96.92 \\
+      & EAWS      & \textbf{2.575} & \textbf{0.883} & 0.173 & \textbf{10.87} & 0.734 & 59.07 & \textbf{57.99} \\
+      & AI-Hybrid & 4.588 & 1.624 & 0.342 &  6.10 & 0.879 & 49.51 & 102.58 \\
+    \midrule
+    \multirow{6}{*}{W3}
+      & RR        & 5.450 & 3.009 & 0.001 &  4.40 & 0.986 &  4.43 & 161.83 \\
+      & FCFS      & 4.312 & 2.387 & 1.194 &  5.57 & 0.804 & 21.82 & 129.28 \\
+      & SJF       & 4.560 & 2.263 & 1.021 &  5.26 & 0.878 & 33.10 & 142.25 \\
+      & LAT       & 3.874 & 2.341 & 0.294 &  6.20 & 0.732 & 12.78 & 115.42 \\
+      & EAWS      & 4.466 & 2.508 & 0.736 &  5.37 & 0.844 & 60.20 & 128.80 \\
+      & AI-Hybrid & \textbf{3.236} & \textbf{1.674} & 0.375 & \textbf{7.42} & 0.944 & 60.12 & \textbf{100.53} \\
+    \midrule
+    \multirow{6}{*}{W4}
+      & RR        & 7.934 & 3.359 & 0.003 &  4.03 & 0.997 &  3.90 & 227.66 \\
+      & FCFS      & 7.633 & 2.285 & 0.659 &  4.19 & 0.838 & 18.32 & 223.73 \\
+      & SJF       & 7.610 & 2.024 & 0.570 &  4.21 & 0.594 & 41.39 & 224.92 \\
+      & LAT       & 7.409 & 2.831 & 0.219 &  4.32 & 0.815 & 15.92 & 215.46 \\
+      & EAWS      & \textbf{4.489} & \textbf{1.177} & 0.113 & \textbf{7.13} & 0.959 & 71.94 & \textbf{127.31} \\
+      & AI-Hybrid & 4.980 & 1.367 & 0.089 &  6.43 & 0.859 & 61.33 & 140.70 \\
+    \bottomrule
+  \end{tabular}
+  \end{adjustbox}
+\end{table}
+
+Figure~\ref{fig:makespan_chart} compares total makespan across all four workloads. On W1, AI-Hybrid achieves the shortest makespan (3.002\,s, 20.9\% faster than RR's 3.793\,s). On W2, EAWS reduces makespan to 2.575\,s (37.4\% faster than FCFS's 4.111\,s), while SJF (3.428\,s) also outperforms FCFS by avoiding the heavy-task convoy. On contended heterogeneous workload W3, RR degrades severely (5.450\,s) because it pushes 25\% of tasks onto contended legacy node W1, whereas AI-Hybrid completes in 3.236\,s (40.6\% faster than RR). On multi-phase W4, EAWS (4.489\,s) and AI-Hybrid (4.980\,s) cut makespan by 43.4\% and 37.2\%, respectively, relative to RR (7.934\,s).
+
+\begin{figure}[H]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+  \begin{tikzpicture}
+    \begin{axis}[
+      ybar=2pt,
+      bar width=7.5pt,
+      width=14.2cm,
+      height=6.2cm,
+      ylabel={Total Makespan (seconds)},
+      symbolic x coords={W1, W2, W3, W4},
+      xtick=data,
+      ymin=0, ymax=9.0,
+      ymajorgrids=true,
+      grid style=dashed,
+      legend style={at={(0.5,1.03)}, anchor=south, legend columns=6, font=\scriptsize},
+      enlarge x limits=0.16,
+    ]
+      \addplot[fill=slatecol!75] table[x=Workload, y=RR] {data/makespan.dat};
+      \addplot[fill=slatecol!35] table[x=Workload, y=FCFS] {data/makespan.dat};
+      \addplot[fill=accentblue!80] table[x=Workload, y=SJF] {data/makespan.dat};
+      \addplot[fill=tealcol!80] table[x=Workload, y=LAT] {data/makespan.dat};
+      \addplot[fill=greencol!85] table[x=Workload, y=EAWS] {data/makespan.dat};
+      \addplot[fill=purplecol!85] table[x=Workload, y=AI-Hybrid] {data/makespan.dat};
+      \legend{RR, FCFS, SJF, LAT, EAWS, AI-Hybrid}
+    \end{axis}
+  \end{tikzpicture}
+  \end{adjustbox}
+  \caption{Total makespan comparison across workloads W1--W4.}
+  \label{fig:makespan_chart}
+\end{figure}
+
+Average task completion time is plotted in Fig.~\ref{fig:completion_chart}. In W2, SJF (0.997\,s) and EAWS (0.883\,s) dramatically outperform FCFS (1.459\,s) and RR (1.498\,s) by draining short jobs rapidly instead of queuing them behind heavy jobs. On W4, EAWS achieves 1.177\,s average completion versus 3.359\,s under RR—a 65.0\% latency reduction. Note that RR reports near-zero Master waiting time (0.001--0.003\,s) only because it immediately pushes tasks into workers' local execution queues, shifting delay inside worker backlogs and inflating overall completion time.
+
+\begin{figure}[H]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+  \begin{tikzpicture}
+    \begin{axis}[
+      ybar=2pt,
+      bar width=7.5pt,
+      width=14.2cm,
+      height=6.2cm,
+      ylabel={Avg Task Completion Time (s)},
+      symbolic x coords={W1, W2, W3, W4},
+      xtick=data,
+      ymin=0, ymax=3.8,
+      ymajorgrids=true,
+      grid style=dashed,
+      legend style={at={(0.5,1.03)}, anchor=south, legend columns=6, font=\scriptsize},
+      enlarge x limits=0.16,
+    ]
+      \addplot[fill=slatecol!75] table[x=Workload, y=RR] {data/completion_time.dat};
+      \addplot[fill=slatecol!35] table[x=Workload, y=FCFS] {data/completion_time.dat};
+      \addplot[fill=accentblue!80] table[x=Workload, y=SJF] {data/completion_time.dat};
+      \addplot[fill=tealcol!80] table[x=Workload, y=LAT] {data/completion_time.dat};
+      \addplot[fill=greencol!85] table[x=Workload, y=EAWS] {data/completion_time.dat};
+      \addplot[fill=purplecol!85] table[x=Workload, y=AI-Hybrid] {data/completion_time.dat};
+      \legend{RR, FCFS, SJF, LAT, EAWS, AI-Hybrid}
+    \end{axis}
+  \end{tikzpicture}
+  \end{adjustbox}
+  \caption{Average task completion time comparison across workloads W1--W4.}
+  \label{fig:completion_chart}
+\end{figure}
+
+Figure~\ref{fig:energy_chart} presents estimated cluster energy consumption (in Joules). Because idle power persists throughout the cluster's makespan and high-TDP legacy nodes draw up to 12.5\,W, shortening makespan while steering work toward efficient nodes yields compounding energy gains. EAWS lowers estimated energy by 35.0\% on W2 (57.99\,J vs.\ RR's 89.15\,J) and 44.1\% on W4 (127.31\,J vs.\ RR's 227.66\,J). AI-Hybrid delivers the lowest energy on W1 (72.19\,J) and W3 (100.53\,J, 37.9\% below RR's 161.83\,J).
+
+\begin{figure}[H]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+  \begin{tikzpicture}
+    \begin{axis}[
+      ybar=2pt,
+      bar width=7.5pt,
+      width=14.2cm,
+      height=6.2cm,
+      ylabel={Estimated Energy (Joules)},
+      symbolic x coords={W1, W2, W3, W4},
+      xtick=data,
+      ymin=0, ymax=260,
+      ymajorgrids=true,
+      grid style=dashed,
+      legend style={at={(0.5,1.03)}, anchor=south, legend columns=6, font=\scriptsize},
+      enlarge x limits=0.16,
+    ]
+      \addplot[fill=slatecol!75] table[x=Workload, y=RR] {data/energy.dat};
+      \addplot[fill=slatecol!35] table[x=Workload, y=FCFS] {data/energy.dat};
+      \addplot[fill=accentblue!80] table[x=Workload, y=SJF] {data/energy.dat};
+      \addplot[fill=tealcol!80] table[x=Workload, y=LAT] {data/energy.dat};
+      \addplot[fill=greencol!85] table[x=Workload, y=EAWS] {data/energy.dat};
+      \addplot[fill=purplecol!85] table[x=Workload, y=AI-Hybrid] {data/energy.dat};
+      \legend{RR, FCFS, SJF, LAT, EAWS, AI-Hybrid}
+    \end{axis}
+  \end{tikzpicture}
+  \end{adjustbox}
+  \caption{Estimated cluster energy consumption (Fan--Weber--Barroso model) across W1--W4.}
+  \label{fig:energy_chart}
+\end{figure}
+
+Figure~\ref{fig:fairness_overhead} highlights two essential systems trade-offs: Jain's fairness index (top) and per-decision scheduling overhead in microseconds (bottom). RR achieves near-1.000 fairness across all workloads by blind cyclic distribution, whereas energy-aware and size-aware policies deliberately trade strict equality (e.g., EAWS fairness 0.734 on W2, SJF fairness 0.594 on W4) to offload slow or power-hungry nodes. Meanwhile, scheduling overhead remains sub-millisecond across all policies: RR averages 3.90--4.43\,$\mu$s, LAT 12.78--23.38\,$\mu$s, EAWS 59.07--71.94\,$\mu$s, and AI-Hybrid 49.51--71.41\,$\mu$s—less than 0.01\% of average task execution time.
+
+\begin{figure}[H]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+  \begin{tikzpicture}
+    \begin{axis}[
+      name=topax,
+      ybar=2pt,
+      bar width=6.5pt,
+      width=14.2cm,
+      height=4.7cm,
+      ylabel={Jain's Fairness},
+      symbolic x coords={W1, W2, W3, W4},
+      xtick=data,
+      ymin=0.4, ymax=1.08,
+      ymajorgrids=true,
+      grid style=dashed,
+      legend style={at={(0.5,1.04)}, anchor=south, legend columns=6, font=\scriptsize},
+      enlarge x limits=0.16,
+    ]
+      \addplot[fill=slatecol!75] table[x=Workload, y=RR] {data/fairness.dat};
+      \addplot[fill=slatecol!35] table[x=Workload, y=FCFS] {data/fairness.dat};
+      \addplot[fill=accentblue!80] table[x=Workload, y=SJF] {data/fairness.dat};
+      \addplot[fill=tealcol!80] table[x=Workload, y=LAT] {data/fairness.dat};
+      \addplot[fill=greencol!85] table[x=Workload, y=EAWS] {data/fairness.dat};
+      \addplot[fill=purplecol!85] table[x=Workload, y=AI-Hybrid] {data/fairness.dat};
+      \legend{RR, FCFS, SJF, LAT, EAWS, AI-Hybrid}
+    \end{axis}
+    \begin{axis}[
+      at={(topax.below south west)},
+      anchor=above north west,
+      yshift=-0.45cm,
+      ybar=2pt,
+      bar width=6.5pt,
+      width=14.2cm,
+      height=4.7cm,
+      ylabel={Overhead ($\mu$s)},
+      symbolic x coords={W1, W2, W3, W4},
+      xtick=data,
+      ymin=0, ymax=85,
+      ymajorgrids=true,
+      grid style=dashed,
+      enlarge x limits=0.16,
+    ]
+      \addplot[fill=slatecol!75] table[x=Workload, y=RR] {data/overhead.dat};
+      \addplot[fill=slatecol!35] table[x=Workload, y=FCFS] {data/overhead.dat};
+      \addplot[fill=accentblue!80] table[x=Workload, y=SJF] {data/overhead.dat};
+      \addplot[fill=tealcol!80] table[x=Workload, y=LAT] {data/overhead.dat};
+      \addplot[fill=greencol!85] table[x=Workload, y=EAWS] {data/overhead.dat};
+      \addplot[fill=purplecol!85] table[x=Workload, y=AI-Hybrid] {data/overhead.dat};
+    \end{axis}
+  \end{tikzpicture}
+  \end{adjustbox}
+  \caption{Jain's fairness index (top) and scheduling decision overhead in microseconds (bottom).}
+  \label{fig:fairness_overhead}
+\end{figure}
+
+Table~\ref{tab:ai_eval} reports the AI-Hybrid CART Meta-Scheduler training diagnostics and runtime switching behavior from \texttt{data/ai\_model\_report.json}. Crucially, while AI-Hybrid achieves 1.08\,$\mu$s tree inference latency and strong results on W1, W3, and W4, its performance degraded on W2 (4.588\,s makespan, 102.58\,J) compared to standalone EAWS (2.575\,s, 57.99\,J). Root-cause inspection reveals two scientific lessons: (1) training on only 12 mini-episodes produced 58.3\% training accuracy and just 8.3\% Leave-One-Out Cross-Validation (LOOCV) accuracy due to class variance across small batches, and (2) the learned rule \texttt{task\_size\_cv > 0.631 -> LAT} briefly switched W2 onto \texttt{LAT} for 6 tasks before switching back to \texttt{EAWS} for the remaining 22 tasks, triggering an early queue imbalance. Documenting this genuine failure mode demonstrates the necessity of larger multi-seed training corpora for meta-schedulers.
+
+\begin{table}[H]
+  \centering
+  \caption{AI-Hybrid CART Meta-Scheduler Diagnostics and Learned Rules Summary}
+  \label{tab:ai_eval}
+  \begin{tabularx}{\linewidth}{@{}l X@{}}
+    \toprule
+    \textbf{Metric / Attribute} & \textbf{Measured Value / Observation} \\
+    \midrule
+    Training Corpus & 12 disjoint episodes (seeds 100--111); winning classes: EAWS (6), SJF (4), LAT (1), RR (1) \\
+    Train / LOOCV Accuracy & 58.33\% training accuracy; 8.33\% LOOCV accuracy (small-sample variance limitation) \\
+    Tree Inference Latency & \textbf{1.08\,$\mu$s} mean traversal latency (depth $\le 3$) \\
+    Learned Rule 1 & \texttt{IF task\_size\_cv <= 0.631 THEN EAWS (n=8)} \\
+    Learned Rule 2 & \texttt{IF 0.631 < task\_size\_cv <= 1.002 THEN LAT (n=2)} \\
+    Learned Rule 3 & \texttt{IF task\_size\_cv > 1.002 THEN EAWS (n=2)} \\
+    Runtime Policy Counts & W1: \{EAWS: 24\} \textbar\ W2: \{EAWS: 22, LAT: 6\} \textbar\ W3: \{EAWS: 24\} \textbar\ W4: \{EAWS: 32\} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Data Flow Diagram}\label{sec:dfd}
+To illustrate information flow between external actors, scheduling processes, and persistent data stores, Context-Level (Level 0) and Detailed (Level 1) Data Flow Diagrams are presented below. Figure~\ref{fig:dfd0} depicts the Level 0 boundary connecting Users/Benchmarks and Worker Compute Nodes to the central scheduler system.
+
+\begin{figure}[H]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+  \begin{tikzpicture}[
+    node distance=1.4cm and 2.2cm,
+    ent/.style={rectangle, draw=navy, thick, fill=softblue, minimum width=2.8cm, minimum height=1.1cm, align=center, font=\small\bfseries},
+    proc/.style={circle, draw=accentblue, thick, fill=softamber, minimum size=3.0cm, align=center, font=\small\bfseries},
+    arr/.style={-{Stealth[length=2.5mm]}, thick, navy}
+  ]
+    \node[ent] (user) {User / Benchmark\\Client};
+    \node[proc, right=2.4cm of user] (sys) {0.0\\Energy-Aware\\Task Scheduler\\System};
+    \node[ent, right=2.4cm of sys] (wrk) {Worker Compute\\Nodes ($W_1 \dots W_4$)};
+
+    \draw[arr] (user.18) -- node[above, font=\scriptsize]{Job Batch \& Policy} (sys.165);
+    \draw[arr] (sys.195) -- node[below, font=\scriptsize]{Metrics, Charts \& Status} (user.-18);
+    \draw[arr] (sys.15) -- node[above, font=\scriptsize]{Task Payloads} (wrk.162);
+    \draw[arr] (wrk.198) -- node[below, font=\scriptsize]{Heartbeats \& Results} (sys.-15);
+  \end{tikzpicture}
+  \end{adjustbox}
+  \caption{Context-Level Data Flow Diagram (DFD Level 0).}
+  \label{fig:dfd0}
+\end{figure}
+
+Figure~\ref{fig:dfd1} decomposes the internal processing pipeline (DFD Level 1) across task ingestion, telemetry monitoring, AI/EAWS scheduling, energy integration, SQLite persistence, and dashboard reporting.
+
+\begin{figure}[H]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+  \begin{tikzpicture}[
+    node distance=1.0cm and 1.3cm,
+    ent/.style={rectangle, draw=navy, thick, fill=softblue, minimum width=2.4cm, minimum height=0.85cm, align=center, font=\scriptsize\bfseries},
+    proc/.style={rectangle, rounded corners=8pt, draw=accentblue, thick, fill=softamber, minimum width=2.7cm, minimum height=0.95cm, align=center, font=\scriptsize\bfseries},
+    ds/.style={rectangle, draw=tealcol, thick, fill=softgreen, minimum width=2.8cm, minimum height=0.8cm, align=center, font=\scriptsize},
+    arr/.style={-{Stealth[length=2.2mm]}, thick, navy}
+  ]
+    \node[ent] (usr) {User / Web UI};
+    \node[proc, right=1.3cm of usr] (p1) {1.0 Task Queue\\\& Validation};
+    \node[proc, right=1.3cm of p1] (p2) {2.0 Scheduler\\(RR/SJF/EAWS/AI)};
+    \node[ent, right=1.3cm of p2] (wrk) {Worker Nodes\\(TCP/JSON)};
+
+    \node[proc, below=1.1cm of p2] (p3) {3.0 Telemetry\\\& Heartbeat Rx};
+    \node[proc, below=1.1cm of p1] (p4) {4.0 Energy\\Power Integrator};
+    \node[ds, below=1.1cm of p4] (d1) {D1: \texttt{scheduler.db}\\(SQLite 6 Tables)};
+    \node[proc, below=1.1cm of usr] (p5) {5.0 Analytics\\\& Dashboard};
+
+    \draw[arr] (usr) -- node[above, font=\tiny]{Batch Spec} (p1);
+    \draw[arr] (p1) -- node[above, font=\tiny]{Pending Tasks} (p2);
+    \draw[arr] (p2) -- node[above, font=\tiny]{\texttt{TASK\_ASSIGN}} (wrk);
+    \draw[arr] (wrk.south) |- node[near end, above, font=\tiny]{\texttt{HEARTBEAT / RESULT}} (p3.east);
+    \draw[arr] (p3) -- node[right, font=\tiny]{Live CPU\%} (p2);
+    \draw[arr] (p3) -- node[above, font=\tiny]{CPU Trace} (p4);
+    \draw[arr] (p4) -- node[right, font=\tiny]{Joules/Watts} (d1);
+    \draw[arr] (p3.south) |- node[near end, below, font=\tiny]{Decisions \& Logs} (d1.east);
+    \draw[arr] (d1) -| node[near start, below, font=\tiny]{Query Runs} (p5);
+    \draw[arr] (p5.north) -- node[left, font=\tiny]{HTML/SVG/CSV} (usr.south);
+  \end{tikzpicture}
+  \end{adjustbox}
+  \caption{Detailed System Data Flow Diagram (DFD Level 1).}
+  \label{fig:dfd1}
+\end{figure}
+
+\section{User Interface Diagram}
+Figure~\ref{fig:ui_wireframe} maps out the two-tab structural wireframe of the interactive web application served by \texttt{src/dashboard.py}, showing the navigation header, cluster KPI cards, live worker telemetry bars, batch submission panel, decision log table, and comparative SVG chart grid.
+
+\begin{figure}[H]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+  \begin{tikzpicture}[font=\scriptsize]
+    \draw[thick, rounded corners=4pt, draw=navy, fill=softbg] (0,0) rectangle (14.2, 8.2);
+    % Header bar
+    \draw[fill=navy] (0,7.3) rectangle (14.2,8.2);
+    \node[white, anchor=west, font=\small\bfseries] at (0.3,7.75) {Energy-Aware Distributed Task Scheduler};
+    \draw[fill=accentblue, rounded corners=2pt] (8.5,7.48) rectangle (11.2,8.02);
+    \node[white] at (9.85,7.75) {Overview \& Runner};
+    \draw[draw=white!50, rounded corners=2pt] (11.4,7.48) rectangle (13.9,8.02);
+    \node[white] at (12.65,7.75) {Comparative Analytics};
+
+    % KPI Row
+    \foreach \x/\lbl in {0.3/Active Nodes (4), 3.75/Benchmark Runs (24), 7.2/AI Inference (1.08 us), 10.65/Energy Mode (Fan)} {
+      \draw[fill=white, draw=slatecol!40, rounded corners=3pt] (\x, 6.0) rectangle (\x+3.15, 7.05);
+      \node[font=\scriptsize\bfseries, navy] at (\x+1.57, 6.55) {\lbl};
+    }
+
+    % Worker Cards Row
+    \foreach \x/\lbl in {0.3/Node W1 (Contended), 3.75/Node W2 (Mid-Tier), 7.2/Node W3 (Efficient), 10.65/Node W4 (Efficient)} {
+      \draw[fill=white, draw=tealcol!60, rounded corners=3pt] (\x, 4.1) rectangle (\x+3.15, 5.75);
+      \node[font=\scriptsize\bfseries, navy] at (\x+1.57, 5.42) {\lbl};
+      \draw[fill=slatecol!20, draw=none] (\x+0.25, 4.75) rectangle (\x+2.9, 4.95);
+      \draw[fill=accentblue!80, draw=none] (\x+0.25, 4.75) rectangle (\x+2.1, 4.95);
+      \node[font=\tiny, slatecol] at (\x+1.57, 4.38) {Avg Power (W) | Energy (J)};
+    }
+
+    % Bottom Two Panels
+    \draw[fill=white, draw=slatecol!40, rounded corners=3pt] (0.3, 0.35) rectangle (6.8, 3.85);
+    \node[anchor=west, font=\scriptsize\bfseries] at (0.55, 3.5) {Submit Live Distributed Batch Job};
+    \draw[draw=slatecol!50, rounded corners=2pt] (0.55, 2.55) rectangle (6.5, 3.1);
+    \node[anchor=west] at (0.7, 2.82) {Policy Dropdown (AI-Hybrid / EAWS / ...)};
+    \draw[draw=slatecol!50, rounded corners=2pt] (0.55, 1.75) rectangle (6.5, 2.3);
+    \node[anchor=west] at (0.7, 2.02) {Workload Profile (W1 / W2 / W3)};
+    \draw[fill=accentblue, rounded corners=3pt] (0.55, 0.85) rectangle (6.5, 1.45);
+    \node[white, font=\scriptsize\bfseries] at (3.52, 1.15) {Execute Batch on Worker Cluster};
+
+    \draw[fill=white, draw=slatecol!40, rounded corners=3pt] (7.2, 0.35) rectangle (13.9, 3.85);
+    \node[anchor=west, font=\scriptsize\bfseries] at (7.45, 3.5) {Master Decision Log / Tab 2 Charts};
+    \foreach \y in {2.8, 2.25, 1.7, 1.15, 0.6} {
+      \draw[draw=slatecol!25] (7.45, \y) -- (13.65, \y);
+    }
+    \node[slatecol] at (10.55, 1.95) {ID | Task | Worker | Policy | CPU\% | Overhead};
+  \end{tikzpicture}
+  \end{adjustbox}
+  \caption{User interface wireframe diagram of the web dashboard prototype.}
+  \label{fig:ui_wireframe}
+\end{figure}
+
+\section{Entity--Relationship Diagram}\label{sec:erd}
+Figure~\ref{fig:erd} presents the Entity--Relationship Diagram (ERD) matching the normalized 6-table SQLite schema in \texttt{src/storage.py}. Each \texttt{experiment\_runs} record acts as the parent entity linked via one-to-many foreign keys to \texttt{tasks}, \texttt{scheduling\_decisions}, \texttt{resource\_metrics}, and \texttt{energy\_estimates}, while \texttt{worker\_nodes} stores node hardware and power envelope attributes.
+
+\begin{figure}[H]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+  \begin{tikzpicture}[
+    node distance=1.1cm and 1.3cm,
+    ent/.style={rectangle split, rectangle split parts=2, draw=navy, thick, rounded corners=3pt, fill=white, font=\scriptsize, align=left, minimum width=3.9cm},
+    arr/.style={-{Stealth[length=2.2mm]}, thick, navy}
+  ]
+    \node[ent] (runs) {
+      \textbf{experiment\_runs}
+      \nodepart{second}
+      \underline{run\_id} (PK)\\
+      workload\_id, algorithm\\
+      makespan\_s, avg\_completion\_s\\
+      throughput\_tps, jains\_fairness\\
+      total\_energy\_j, energy\_mode
+    };
+
+    \node[ent, right=1.8cm of runs] (tasks) {
+      \textbf{tasks}
+      \nodepart{second}
+      \underline{id} (PK), \textit{run\_id} (FK)\\
+      task\_id, task\_type, complexity\\
+      exec\_time\_s, waiting\_time\_s\\
+      status, result\_checksum
+    };
+
+    \node[ent, below=1.1cm of runs] (dec) {
+      \textbf{scheduling\_decisions}
+      \nodepart{second}
+      \underline{decision\_id} (PK)\\
+      \textit{run\_id} (FK), \textit{worker\_id} (FK)\\
+      selected\_policy, overhead\_us\\
+      worker\_cpu\_at\_decision
+    };
+
+    \node[ent, below=1.1cm of tasks] (wrk) {
+      \textbf{worker\_nodes}
+      \nodepart{second}
+      \underline{worker\_id} (PK)\\
+      capacity\_factor, max\_conc\\
+      p\_idle\_w, p\_max\_w, bg\_load
+    };
+
+    \node[ent, left=1.6cm of dec] (res) {
+      \textbf{resource\_metrics}
+      \nodepart{second}
+      \underline{metric\_id} (PK)\\
+      \textit{run\_id} (FK), \textit{worker\_id} (FK)\\
+      timestamp, cpu\_percent\\
+      mem\_percent, active\_tasks
+    };
+
+    \node[ent, below=1.0cm of dec] (eng) {
+      \textbf{energy\_estimates}
+      \nodepart{second}
+      \underline{estimate\_id} (PK)\\
+      \textit{run\_id} (FK), \textit{worker\_id} (FK)\\
+      energy\_joules, avg\_power\_w\\
+      avg\_cpu\_pct, peak\_cpu\_pct
+    };
+
+    \draw[arr] (runs.east) -- node[above, font=\tiny]{1 : N} (tasks.west);
+    \draw[arr] (runs.south) -- node[right, font=\tiny]{1 : N} (dec.north);
+    \draw[arr] (runs.west) -| node[above, font=\tiny]{1 : N} (res.north);
+    \draw[arr] (runs.south west) to[out=-140, in=155] node[left, font=\tiny]{1 : N} (eng.west);
+    \draw[arr] (wrk.west) -- node[above, font=\tiny]{1 : N} (dec.east);
+    \draw[arr] (wrk.south) |- node[below, font=\tiny]{1 : N} (eng.east);
+  \end{tikzpicture}
+  \end{adjustbox}
+  \caption{Entity--Relationship Diagram (ERD) of the relational \texttt{scheduler.db} schema.}
+  \label{fig:erd}
+\end{figure}
+
+\section{Screenshots of Prototype}
+Figures~\ref{fig:ss_dash}, \ref{fig:ss_analytics}, and \ref{fig:ss_cli} display authentic screenshots captured directly from the running prototype and benchmark suite on Fedora Linux 45. Figure~\ref{fig:ss_dash} shows the Cluster Overview \& Job Runner tab displaying live node power envelopes, measured CPU percentages, the interactive batch submission form, and recent Master scheduling decisions.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.97\linewidth]{assets/screenshot_dashboard.png}
+  \caption{Prototype screenshot: Web dashboard cluster overview and live job runner.}
+  \label{fig:ss_dash}
+\end{figure}
+
+Figure~\ref{fig:ss_analytics} shows the Comparative Study \& AI Analytics view, rendering grouped SVG bar charts directly from \texttt{scheduler.db} alongside the learned CART decision tree rules and runtime policy switching counts.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.97\linewidth]{assets/screenshot_analytics.png}
+  \caption{Prototype screenshot: Multi-algorithm comparative analytics and AI decision tree view.}
+  \label{fig:ss_analytics}
+\end{figure}
+
+Finally, Fig.~\ref{fig:ss_cli} captures the complete CLI execution log produced by \texttt{python3 -m src.benchmark}, including the RAPL sysfs probe result, Phase 1 CART training summary, and Phase 2 comparative metrics across all 24 benchmark runs.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth]{assets/screenshot_cli.png}
+  \caption{Prototype screenshot: Reproducible CLI benchmark suite execution output.}
+  \label{fig:ss_cli}
+\end{figure}

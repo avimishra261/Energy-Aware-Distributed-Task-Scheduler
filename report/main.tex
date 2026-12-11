@@ -1,0 +1,205 @@
+\documentclass[12pt,a4paper,oneside]{report}
+
+% Typography & Encoding
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype}
+
+% Page Geometry (A4, Left 1.5in, Right 0.75in, Top 0.50in, Bottom 0.50in)
+\usepackage[
+  a4paper,
+  left=1.5in,
+  right=0.75in,
+  top=0.50in,
+  bottom=0.50in,
+  includeheadfoot,
+  headheight=18pt,
+  headsep=10pt,
+  footskip=18pt
+]{geometry}
+
+% Line Spacing (1.5 interline spacing)
+\usepackage{setspace}
+\onehalfspacing
+
+% Graphics, Tables, Diagrams, Charts
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{longtable}
+\usepackage{colortbl}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{adjustbox}
+\usepackage{enumitem}
+\usepackage{amsmath}
+\usepackage{url}
+\usepackage{xurl}
+\usepackage{cite}
+
+% TikZ, PGFPlots, Gantt
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,shapes.multipart,fit,backgrounds,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{pgfgantt}
+
+% Captions: Fig: X.Y bottom-center; Table: X.Y top-center
+\usepackage{caption}
+\captionsetup[figure]{
+  name=Fig:,
+  labelfont=bf,
+  textfont=normalfont,
+  justification=centering,
+  labelsep=space,
+  position=bottom
+}
+\captionsetup[table]{
+  name=Table:,
+  labelfont=bf,
+  textfont=normalfont,
+  justification=centering,
+  labelsep=space,
+  position=top
+}
+
+% Chapter & Section Headings per Instructions.docx
+\usepackage{titlesec}
+\titleformat{\chapter}[display]
+  {\centering\fontsize{16}{20}\selectfont\bfseries}
+  {\MakeUppercase{\chaptertitlename}\ \thechapter}
+  {0.25em}
+  {\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{-10pt}{14pt}
+
+\titleformat{\section}
+  {\fontsize{14}{18}\selectfont\bfseries\raggedright}
+  {\thesection\quad}
+  {0pt}
+  {\MakeUppercase}
+\titlespacing*{\section}{0pt}{14pt}{6pt}
+
+\titleformat{\subsection}
+  {\fontsize{12}{16}\selectfont\bfseries\raggedright}
+  {\thesubsection\quad}
+  {0pt}
+  {\MakeUppercase}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+
+% Headers & Footers
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\fontsize{9}{11}\selectfont\itshape \shorttitle}
+\fancyhead[R]{\fontsize{9}{11}\selectfont\itshape \nouppercase{\leftmark}}
+\fancyfoot[C]{\fontsize{10}{12}\selectfont \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\fancypagestyle{plain}{%
+  \fancyhf{}
+  \fancyfoot[C]{\fontsize{10}{12}\selectfont \thepage}
+  \renewcommand{\headrulewidth}{0pt}
+}
+
+% List of Tables, Figures & Table of Contents formatting
+\usepackage{tocloft}
+\renewcommand{\contentsname}{INDEX}
+\renewcommand{\listtablename}{LIST OF TABLES}
+\renewcommand{\listfigurename}{LIST OF FIGURES}
+\renewcommand{\cfttoctitlefont}{\hfill\fontsize{14}{18}\selectfont\bfseries}
+\renewcommand{\cftaftertoctitle}{\hfill}
+\renewcommand{\cftlottitlefont}{\hfill\fontsize{14}{18}\selectfont\bfseries}
+\renewcommand{\cftafterlottitle}{\hfill}
+\renewcommand{\cftloftitlefont}{\hfill\fontsize{14}{18}\selectfont\bfseries}
+\renewcommand{\cftafterloftitle}{\hfill}
+\setlength{\cftbeforetoctitleskip}{0pt}
+\setlength{\cftaftertoctitleskip}{10pt}
+\setlength{\cftbeforelottitleskip}{0pt}
+\setlength{\cftafterlottitleskip}{10pt}
+\setlength{\cftbeforeloftitleskip}{0pt}
+\setlength{\cftafterloftitleskip}{10pt}
+\tocloftpagestyle{plain}
+
+% Hyperlinks (clean black text for print readiness)
+\usepackage[hidelinks,bookmarksnumbered=true]{hyperref}
+
+% Palette for Technical Diagrams & Charts
+\definecolor{navy}{HTML}{0F172A}
+\definecolor{accentblue}{HTML}{1D4ED8}
+\definecolor{tealcol}{HTML}{0D9488}
+\definecolor{greencol}{HTML}{16A34A}
+\definecolor{ambercol}{HTML}{D97706}
+\definecolor{purplecol}{HTML}{7C3AED}
+\definecolor{slatecol}{HTML}{475569}
+\definecolor{softbg}{HTML}{F8FAFC}
+\definecolor{softblue}{HTML}{EFF6FF}
+\definecolor{softgreen}{HTML}{F0FDF4}
+\definecolor{softamber}{HTML}{FFFBEB}
+\definecolor{softpurple}{HTML}{F5F3FF}
+
+% Project Metadata & Cover Macros
+\input{metadata}
+\input{frontmatter/cover}
+
+\begin{document}
+
+% ---- Cover Page & Identical Inner Title Page ----
+\makecoverpage
+\makecoverpage
+
+% ---- Declaration, Certificate, Approval Certificate ----
+\input{frontmatter/certificates}
+
+% ---- Roman Numbered Front Matter ----
+\pagenumbering{roman}
+\setcounter{page}{1}
+
+\input{frontmatter/abstract}
+\input{frontmatter/acknowledgement}
+
+% List of Tables (iii)
+\clearpage
+\thispagestyle{plain}
+\iistletterhead
+\addcontentsline{toc}{chapter}{List of Tables}
+\listoftables
+\clearpage
+
+% List of Figures (iv)
+\thispagestyle{plain}
+\iistletterhead
+\addcontentsline{toc}{chapter}{List of Figures}
+\listoffigures
+\clearpage
+
+% List of Abbreviations (v)
+\input{frontmatter/abbreviations}
+
+% Index / Table of Contents (vi)
+\clearpage
+\thispagestyle{plain}
+\iistletterhead
+\tableofcontents
+\clearpage
+
+% ---- Main Body (Arabic Page Numbering) ----
+\pagenumbering{arabic}
+\setcounter{page}{1}
+\pagestyle{fancy}
+
+\input{chapters/ch1_introduction}
+\input{chapters/ch2_methodology}
+\input{chapters/ch3_requirements}
+\input{chapters/ch4_techstack}
+\input{chapters/ch5_results}
+\input{chapters/ch6_conclusion}
+
+% ---- References ----
+\clearpage
+\input{references}
+
+\end{document}

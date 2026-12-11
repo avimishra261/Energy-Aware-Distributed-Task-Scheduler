@@ -1,0 +1,18 @@
+{
+  "os": "Linux 7.3.4-300.fc45.x86_64",
+  "distro": "Fedora Linux 45 (Workstation Edition)",
+  "cpu_cores_logical": 8,
+  "cpu_cores_physical": 4,
+  "ram_total_gib": 14.73,
+  "python_version": "3.15.2",
+  "psutil_version": "7.2.2",
+  "numpy_version": "2.5.5",
+  "rapl": {
+    "rapl_path": "/sys/class/powercap/intel-rapl:0/energy_uj",
+    "sysfs_exists": true,
+    "readable_unprivileged": false,
+    "sample_uj": null,
+    "reason": "PermissionError (Permission denied): restricted to root on Linux >= 5.10 (CVE-2020-8694 mitigation)",
+    "energy_mode": "ESTIMATED_FAN_POWER_MODEL"
+  }
+}

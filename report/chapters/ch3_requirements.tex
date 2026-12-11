@@ -1,0 +1,124 @@
+\chapter{Requirements and Analysis}\label{ch:requirements}
+
+\section{Problem Definition}
+Distributed compute nodes frequently operate under mixed task arrival patterns and heterogeneous hardware conditions. Without an adaptive scheduler, static dispatch rules create measurable inefficiencies: Round Robin saturates slow or contended nodes, FCFS creates severe queuing delays behind long-running tasks, SJF disregards node power draw, and uncalibrated resource-aware heuristics risk herding tasks onto a single worker due to telemetry lag. The system must therefore execute genuine CPU-bound workloads across independent worker processes, evaluate six scheduling policies under identical controlled workloads, estimate energy consumption transparently, and store all decisions and telemetry in a queryable database.
+
+\section{Feasibility Study}
+
+\subsection{Technical Feasibility}\label{sec:tech_feas}
+An empirical environment audit was conducted on the target workstation (Fedora Linux 45, Linux kernel 7.3.4, AMD Ryzen AI 5 330 4-core/8-thread processor, 14.73\,GiB RAM, Python 3.15.2). All core capabilities—multi-process worker spawning, TCP loopback sockets, \texttt{psutil 7.2.2} per-process CPU monitoring, \texttt{NumPy 2.5.5} vectorized kernels, and \texttt{sqlite3} persistence—were verified directly.
+
+Crucially, probing the Linux Intel Running Average Power Limit (RAPL) sysfs node at \texttt{/sys/class/powercap/intel-rapl:0/energy\_uj} confirmed that while the kernel node exists (\texttt{sysfs\_exists = True}), unprivileged reads fail with \texttt{PermissionError} (\texttt{readable\_unprivileged = False}) due to mainline Linux mitigation of the PLATYPUS power side-channel vulnerability (CVE-2020-8694)~\cite{lipp2021}. Rather than bypassing OS access controls or fabricating wattage numbers, the system programmatically logs this hardware restriction and adopts the peer-reviewed Fan--Weber--Barroso power estimation model~\cite{fan2007}—making the architecture 100\% technically feasible and scientifically defensible.
+
+\subsection{Economic Feasibility}
+Every component of the testbed and reporting pipeline relies entirely on open-source software running on existing student hardware, resulting in zero licensing or cloud-rental costs as itemized in Table~\ref{tab:econ}.
+
+\begin{table}[H]
+  \centering
+  \caption{Economic Feasibility and Cost Breakdown}
+  \label{tab:econ}
+  \begin{tabularx}{\linewidth}{@{}l l c X@{}}
+    \toprule
+    \textbf{Resource Category} & \textbf{Selected Stack} & \textbf{Cost (INR)} & \textbf{Justification} \\
+    \midrule
+    Operating System & Fedora Linux 45 Workstation & 0 & Open-source OS with native POSIX sockets and cgroups \\
+    Runtime \& Libraries & Python 3.15, NumPy, psutil, SQLite & 0 & Free standard/open-source libraries; zero cloud fees \\
+    Frontend Prototype & HTML5 / CSS3 / SVG + HTTP Server & 0 & Built-in Python \texttt{http.server}; no paid UI frameworks \\
+    Typesetting & TeX Live \texttt{pdflatex} + TikZ/PGFPlots & 0 & Open-source academic typesetting and vector graphics \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Operational Feasibility}
+The entire benchmark suite executes automatically via a single CLI command (\texttt{python3 -m src.benchmark}) and cleans up all spawned worker processes upon completion. Furthermore, the interactive web application (\texttt{python3 -m src.dashboard}) requires zero external database daemon configuration and presents clear visual telemetry gauges, live batch submission forms, and comparative analytics charts accessible through any standard web browser.
+
+\section{Functional Requirements}
+The functional specifications implemented by the distributed task scheduler and prototype are cataloged in Table~\ref{tab:func_req}.
+
+\begin{table}[H]
+  \centering
+  \caption{Functional Requirements Specification}
+  \label{tab:func_req}
+  \begin{tabularx}{\linewidth}{@{}l l X@{}}
+    \toprule
+    \textbf{ID} & \textbf{Module} & \textbf{Functional Requirement Description} \\
+    \midrule
+    FR-01 & Protocol & Frame all Master--Worker messages as 4-byte length-prefixed UTF-8 JSON packets. \\
+    FR-02 & Worker Node & Register unique ID, capacity factor, concurrency limit, and power bounds with Master. \\
+    FR-03 & Monitoring & Sample per-process CPU\% and host memory\% via \texttt{psutil} and emit 120\,ms heartbeats. \\
+    FR-04 & Task Execution & Execute deterministic \texttt{matrix\_mul}, \texttt{prime\_sieve}, and \texttt{monte\_carlo\_pi} workloads. \\
+    FR-05 & Baseline Policies & Support pluggable RR, FCFS, SJF, and LAT scheduling algorithms. \\
+    FR-06 & EAWS Policy & Score workers using projected CPU\%, normalized load, and marginal power $\Delta P_w$. \\
+    FR-07 & AI-Hybrid Policy & Train a CART Decision Tree on disjoint episodes and switch policies at runtime. \\
+    FR-08 & Energy Engine & Probe RAPL permissions and integrate Fan--Weber--Barroso power over telemetry traces. \\
+    FR-09 & Persistence & Store runs, workers, tasks, decisions, telemetry, and energy in SQLite + CSV files. \\
+    FR-10 & Web Dashboard & Serve live cluster status, REST APIs, interactive job submission, and comparative SVG charts. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Non-Functional Requirements}
+Table~\ref{tab:nonfunc_req} defines the quality, determinism, and performance attributes enforced across the system.
+
+\begin{table}[H]
+  \centering
+  \caption{Non-Functional Requirements Specification}
+  \label{tab:nonfunc_req}
+  \begin{tabularx}{\linewidth}{@{}l l X@{}}
+    \toprule
+    \textbf{ID} & \textbf{Attribute} & \textbf{Target Requirement} \\
+    \midrule
+    NFR-01 & Reproducibility & Fixed random seeds for training (100--111) and unseen test workloads (201--204). \\
+    NFR-02 & Low Overhead & Mean scheduling decision latency $< 100\,\mu$s even with AI-Hybrid inference enabled. \\
+    NFR-03 & Modularity & New scheduling policies can be added by subclassing \texttt{BaseScheduler} without touching transport code. \\
+    NFR-04 & Clean Shutdown & Zero orphaned worker processes or lingering bound TCP ports after benchmark completion. \\
+    NFR-05 & Scientific Honesty & Explicit labeling of estimated vs.\ hardware-measured energy values with zero fabricated claims. \\
+    NFR-06 & Explainability & Export human-readable IF--THEN decision rules from the trained CART meta-scheduler. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Technical Requirements}
+
+\subsection{Hardware Requirements}
+Table~\ref{tab:hw_req} contrasts minimum baseline hardware requirements with the exact host configuration used during all experimental runs in this project.
+
+\begin{table}[H]
+  \centering
+  \caption{Hardware Requirements vs.\ Actual Experimental Testbed}
+  \label{tab:hw_req}
+  \begin{tabularx}{\linewidth}{@{}l l X@{}}
+    \toprule
+    \textbf{Component} & \textbf{Minimum Requirement} & \textbf{Actual Experimental Testbed} \\
+    \midrule
+    Processor & Multi-core x86\_64 (2+ cores) & AMD Ryzen AI 5 330 w/ Radeon 820M (4 Physical Cores / 8 Logical Threads) \\
+    Memory (RAM) & 4\,GiB DDR4 & 14.73\,GiB RAM (8.0\,GiB swap) \\
+    Storage & 1\,GiB free disk space & NVMe SSD ($>$20\,GiB available) \\
+    Network Interface & Loopback or 100\,Mbps Ethernet & Linux Loopback \texttt{127.0.0.1} (ephemeral TCP sockets) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Software Requirements}
+The software environment and package versions verified on the testbed are listed in Table~\ref{tab:sw_req}.
+
+\begin{table}[H]
+  \centering
+  \caption{Software Stack and Environment Specification}
+  \label{tab:sw_req}
+  \begin{tabularx}{\linewidth}{@{}l l X@{}}
+    \toprule
+    \textbf{Layer} & \textbf{Software / Version} & \textbf{Role in Project} \\
+    \midrule
+    Operating System & Fedora Linux 45 (Kernel 7.3.4) & Host OS for multi-process worker execution and RAPL probing \\
+    Language Runtime & Python 3.15.2 & Core Master, Worker, Scheduler, Benchmark, and HTTP server runtime \\
+    Telemetry Library & \texttt{psutil} 7.2.2 & Cross-platform per-process CPU and memory monitoring \\
+    Numerical Engine & \texttt{NumPy} 2.5.5 & GIL-releasing CPU task kernels and CART Gini impurity splitting \\
+    Database Engine & SQLite 3 (stdlib \texttt{sqlite3}) & Relational storage for runs, tasks, decisions, telemetry, and energy \\
+    Document Pipeline & TeX Live \texttt{pdflatex}, TikZ, PGFPlots & Print-ready vector diagrams, plots, and PDF compilation \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Network Requirements}
+Master--Worker communication uses standard IPv4 TCP sockets (\texttt{AF\_INET, SOCK\_STREAM}) with \texttt{SO\_REUSEADDR} enabled and dynamic ephemeral port binding (\texttt{port=0}) during automated benchmarks to prevent port conflicts. For multi-host LAN deployment, only a single configurable TCP port (default \texttt{8080} for the dashboard and an assigned Master port) needs firewall allowance between Master and Worker nodes.

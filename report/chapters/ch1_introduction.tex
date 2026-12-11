@@ -1,0 +1,104 @@
+\chapter{Introduction}\label{ch:intro}
+
+\section{Background}
+Modern distributed computing clusters rely on a central coordinator or scheduler to allocate incoming computational tasks across multiple worker nodes. Whether in university compute labs, edge clusters, or multi-tenant cloud backends, scheduling policies directly govern application latency, processor utilization, hardware contention, and overall electrical energy consumption~\cite{barroso2007,beloglazov2012}. Traditional schedulers frequently optimize a single performance objective—such as cyclic fairness or queue turnaround time—while treating every compute node as homogeneous and infinitely power-proportional. In reality, modern computing infrastructure exhibits heterogeneous processor efficiency, non-linear power--utilization curves, and intermittent background contention from co-located services.
+
+At the same time, energy efficiency has emerged as a first-class systems design constraint. High processor utilization is not synonymous with proportional power draw: idle servers often consume 30\%--50\% of their peak Thermal Design Power (TDP), and older or thermally constrained nodes exhibit markedly worse energy-per-operation ratios than newer cores~\cite{fan2007}. Consequently, designing task schedulers that combine classical queuing insights, live resource telemetry, and transparent power modeling is essential for building sustainable distributed systems.
+
+\section{Problem Statement}
+Consider a distributed Master--Worker computing cluster consisting of a central Master Node and $N$ heterogeneous Worker Nodes, each characterized by a distinct processing capacity factor, concurrency limit, background CPU contention, and idle-to-peak power envelope. Suppose a mixed stream of CPU-bound tasks arrives at the Master Node with varying computational complexities.
+
+A static policy such as Round Robin (RR) assigns tasks cyclically regardless of current worker load or energy efficiency, causing stragglers on contended nodes and wasted energy on high-TDP hardware. Conversely, queue-order policies such as First-Come First-Served (FCFS) suffer from the convoy effect when heavy tasks block short tasks, while Shortest Job First (SJF) reduces average completion time on mixed bursts but ignores node power characteristics. Even naive resource-aware rules (such as picking the lowest instantaneous CPU node) can suffer from stale monitoring intervals and herding bottlenecks, while hardwired heuristics struggle when workload mixtures change dynamically at runtime. There is therefore a clear need for a controlled, reproducible testbed that rigorously compares multiple CPU scheduling strategies—including an interpretable Artificial Intelligence (AI) hybrid meta-scheduler—under identical workloads without unverified energy claims.
+
+\section{Purpose/Objective}
+The primary objective of this project is to design, implement, and experimentally evaluate an \textbf{Energy-Aware Distributed Task Scheduler} testbed that compares classical, resource-aware, and AI-assisted hybrid scheduling strategies across diverse workloads. Specifically, the project aims to:
+\begin{enumerate}[leftmargin=1.5em]
+  \item Architect a modular Master--Worker distributed execution engine in Python using length-prefixed TCP/JSON sockets, concurrent worker pools, and real-time \texttt{psutil} telemetry.
+  \item Implement and benchmark six distinct scheduling policies—Round Robin (RR), First-Come First-Served (FCFS), Shortest Job First (SJF), Least Active Tasks (LAT), Energy-Aware Weighted Scheduling (EAWS), and an AI-Assisted Hybrid CART Meta-Scheduler (AI-Hybrid)—within a unified pluggable framework.
+  \item Investigate hardware energy visibility via Linux Intel Running Average Power Limit (RAPL) counters and, where unprivileged kernel access is restricted, apply a scientifically documented Fan--Weber--Barroso power-estimation model~\cite{fan2007}.
+  \item Evaluate whether a lightweight, interpretable Classification and Regression Trees (CART) meta-scheduler can switch between policies at runtime with sub-millisecond inference overhead.
+  \item Deliver a practical, interactive web dashboard and job-runner prototype backed by SQLite persistence for live workload submission and comparative analytics.
+\end{enumerate}
+
+\section{Solution Approach}
+To achieve reproducible comparative analysis and practical usability, the proposed solution decouples communication, monitoring, scheduling, persistence, and visualization into clean modules. As illustrated in Fig.~\ref{fig:conceptual_arch}, incoming task batches enter the Master Node, where live worker telemetry (CPU utilization, memory usage, and active task counts) is combined with queue statistics inside a pluggable scheduling engine.
+
+\begin{figure}[H]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+  \begin{tikzpicture}[
+    node distance=1.0cm and 1.2cm,
+    box/.style={rectangle, draw=navy, rounded corners=4pt, thick, minimum width=3.1cm, minimum height=1.05cm, align=center, fill=softblue, font=\small},
+    mod/.style={rectangle, draw=accentblue, rounded corners=4pt, thick, minimum width=2.8cm, minimum height=0.95cm, align=center, fill=white, font=\small},
+    wrk/.style={rectangle, draw=tealcol, rounded corners=4pt, thick, minimum width=2.45cm, minimum height=1.1cm, align=center, fill=softgreen, font=\small},
+    arr/.style={-{Stealth[length=2.5mm]}, thick, navy}
+  ]
+    \node[box, fill=softpurple, draw=purplecol] (client) {Client / Web UI\\\& Benchmark Suite};
+    \node[box, right=1.3cm of client, minimum width=4.0cm, minimum height=1.8cm] (master) {\textbf{Master Coordinator}\\TCP/JSON Server + Dispatcher};
+    \node[mod, above=0.85cm of master, fill=softamber, draw=ambercol] (sched) {\textbf{Pluggable Scheduler}\\RR | FCFS | SJF | LAT | EAWS | AI};
+    \node[mod, below=0.85cm of master] (store) {\textbf{SQLite + Energy Model}\\Telemetry, Logs \& Power Integration};
+
+    \node[wrk, right=1.8cm of master, yshift=1.35cm] (w1) {\textbf{Worker W1}\\psutil + Pool};
+    \node[wrk, right=1.8cm of master, yshift=0.0cm] (w2) {\textbf{Worker W2}\\psutil + Pool};
+    \node[wrk, right=1.8cm of master, yshift=-1.35cm] (w4) {\textbf{Workers W3--W4}\\psutil + Pool};
+
+    \draw[arr] (client) -- node[above, font=\scriptsize]{Tasks / Policy} (master);
+    \draw[arr, <->] (master) -- (sched);
+    \draw[arr] (master) -- (store);
+    \draw[arr, <->] (master.east) -- node[above, sloped, font=\scriptsize]{TCP/JSON} (w1.west);
+    \draw[arr, <->] (master.east) -- (w2.west);
+    \draw[arr, <->] (master.east) -- node[below, sloped, font=\scriptsize]{Heartbeats} (w4.west);
+  \end{tikzpicture}
+  \end{adjustbox}
+  \caption{High-level conceptual architecture of the Energy-Aware Distributed Task Scheduler.}
+  \label{fig:conceptual_arch}
+\end{figure}
+
+Table~\ref{tab:algos} summarizes the six scheduling policies compared in this study, highlighting each algorithm's core decision rule, awareness profile, and expected operational trade-offs.
+
+\begin{table}[H]
+  \centering
+  \caption{Summary of Scheduling Algorithms Evaluated in the Comparative Study}
+  \label{tab:algos}
+  \begin{tabularx}{\linewidth}{@{}l l l X@{}}
+    \toprule
+    \textbf{Algorithm} & \textbf{Category} & \textbf{Inputs Used} & \textbf{Core Trade-Off / Behaviour} \\
+    \midrule
+    RR & Static Baseline & Worker list & Zero scheduling logic overhead; ignores worker load, capacity, and power skew. \\
+    FCFS & Queue Baseline & Arrival order, free slots & Preserves FIFO fairness; suffers severe convoy effect behind heavy tasks. \\
+    SJF & Size-Aware & Task complexity, free slots & Minimizes average completion time; ignores heterogeneous energy profiles. \\
+    LAT & Load-Aware & Active task count & Balances task counts; blind to background CPU contention and node TDP. \\
+    EAWS & Resource/Energy & CPU\%, active load, $\Delta P_w$ & Avoids contended/high-power nodes; slightly higher load skew on heterogeneous clusters. \\
+    AI-Hybrid & Adaptive Meta & 5 queue + cluster features & Dynamically selects RR/SJF/LAT/EAWS at runtime via CART decision tree. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Scope of the Project}
+The project scope encompasses an end-to-end distributed scheduling testbed and practical job-runner application designed for reproducible academic evaluation on Linux workstations:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Core Distributed Engine:} Multi-process Master--Worker execution over TCP/IP loopback (and LAN-compatible sockets) supporting deterministic CPU-bound kernels (matrix multiplication, prime sieving, and Monte Carlo $\pi$ estimation).
+  \item \textbf{Comparative Benchmark Suite:} Automated evaluation of all six schedulers across four controlled workload profiles (Uniform Homogeneous, Bimodal Mixed Convoy, Heterogeneous Contended, and Multi-Phase Dynamic) using disjoint training and test random seeds.
+  \item \textbf{Honest Energy Accounting:} Automatic Linux RAPL sysfs permission probing combined with transparent, documented trapezoidal integration of the Fan--Weber--Barroso non-linear CPU power model~\cite{fan2007}.
+  \item \textbf{Practical Web Application:} A lightweight HTTP/JSON dashboard enabling live cluster telemetry inspection, interactive batch execution, and visual comparative analytics persisted in SQLite.
+\end{itemize}
+Production cloud multi-tenancy, kernel DVFS actuation, and distributed consensus (e.g., Raft) lie outside the present scope and are documented as future extensions.
+
+\section{Existing System \& Limitations}
+Existing task-distribution systems range from basic operating-system CPU dispatchers~\cite{silberschatz2018} to heavyweight cluster managers such as Apache Spark, Kubernetes, and Slurm~\cite{verma2015,yoo2003}. While industrial orchestrators offer rich fault tolerance, their monolithic codebases obscure fundamental scheduling trade-offs and assume cluster-scale infrastructure unsuitable for controlled B.Tech comparative experiments. Conversely, simplistic educational socket prototypes typically implement only Round Robin and report unverified "CPU saved" heuristics as electrical energy savings. Table~\ref{tab:existing_limitations} contrasts representative existing approaches with our proposed testbed.
+
+\begin{table}[H]
+  \centering
+  \caption{Comparison of Existing Scheduling Systems and Their Limitations}
+  \label{tab:existing_limitations}
+  \begin{tabularx}{\linewidth}{@{}l X X@{}}
+    \toprule
+    \textbf{System / Approach} & \textbf{Primary Strengths} & \textbf{Key Limitations Addressed Here} \\
+    \midrule
+    OS / Basic RR Dispatchers & Minimal latency; simple cyclic fairness & Blind to task heterogeneity, background CPU contention, and node power envelopes. \\
+    Classical Queue Schedulers (FCFS/SJF) & Well-understood queuing theory properties & Static policies cannot adapt when workloads shift between homogeneous and skewed phases. \\
+    Enterprise Orchestrators (Kubernetes/Slurm) & Production fault tolerance and cgroup isolation & High setup complexity; difficult to run isolated micro-benchmarks of custom AI meta-schedulers. \\
+    Naive "Green" Simulators & Simple to prototype & Equate lower CPU\% directly with measured Watts without hardware probing or explicit power models. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}

@@ -1,0 +1,29 @@
+\chapter{Conclusion, Limitations and Future Work}\label{ch:conclusion}
+
+\section{Conclusion}
+This project successfully designed, implemented, and experimentally evaluated an \textbf{Energy-Aware Distributed Task Scheduler} testbed together with a practical web-based cluster dashboard on Fedora Linux 45. Moving beyond simplistic single-baseline comparisons, six scheduling algorithms—Round Robin (RR), First-Come First-Served (FCFS), Shortest Job First (SJF), Least Active Tasks (LAT), Energy-Aware Weighted Scheduling (EAWS), and an AI-Assisted Hybrid CART Meta-Scheduler (AI-Hybrid)—were benchmarked under identical controlled workloads over real multi-process TCP/JSON worker pools.
+
+Empirical evaluation established three key conclusions:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Substantial Performance and Energy Gains Over Static Baselines:} On multi-phase dynamic workloads (W4), EAWS reduced total makespan by 43.4\% (4.489\,s vs.\ 7.934\,s) and estimated energy by 44.1\% (127.31\,J vs.\ 227.66\,J) relative to RR. On bimodal convoy workloads (W2), EAWS achieved 2.575\,s makespan and 57.99\,J estimated energy versus FCFS's 4.111\,s and 100.86\,J.
+  \item \textbf{Microsecond-Scale Adaptive AI Meta-Scheduling:} The pure-NumPy CART meta-scheduler achieved a mean traversal overhead of 1.08\,$\mu$s and delivered the lowest makespan and estimated energy on both W1 (3.002\,s, 72.19\,J) and contended heterogeneous cluster W3 (3.236\,s, 100.53\,J—37.9\% lower energy than RR).
+  \item \textbf{Scientific Transparency and Honest Trade-Off Reporting:} Probing \path{/sys/class/powercap/intel-rapl:0/energy_uj} confirmed unprivileged kernel read restrictions (CVE-2020-8694), leading to explicit reliance on the Fan--Weber--Barroso power model rather than fabricated wattage claims. Furthermore, the project honestly documented AI-Hybrid's W2 degradation (4.588\,s) arising from small-sample training variance (8.3\% LOOCV across 12 episodes), as well as the deliberate fairness-versus-efficiency trade-off of EAWS and SJF.
+\end{enumerate}
+
+\section{Limitations/Constraints}
+Several technical constraints bound the current implementation and frame the interpretation of its results:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Estimated vs.\ Hardware-Measured Energy:} Because unprivileged RAPL reads are blocked by the Linux kernel on Fedora 45, reported Joules represent modeled estimates derived from \texttt{psutil} CPU traces and nominal node TDP profiles rather than direct wall-plug or on-die energy counter measurements.
+  \item \textbf{Single-Host Multi-Process Execution:} All four workers executed concurrently as independent OS processes on a single 4-core/8-thread AMD Ryzen AI 5 330 workstation; thus, worker CPU contention partially shares underlying L3 cache and memory bandwidth, and LAN propagation delays were not exercised.
+  \item \textbf{Small Training Corpus for AI-Hybrid:} Training the CART classifier on 12 episodes yielded 58.3\% training accuracy and 8.3\% LOOCV accuracy, leading to suboptimal switching between EAWS and LAT during W2's bimodal burst.
+  \item \textbf{Static Worker Registration:} The prototype assumes workers remain alive throughout a batch run and does not yet implement automatic task re-queueing upon mid-task worker crash.
+\end{itemize}
+
+\section{Future Work}
+Building on this modular foundation, several high-impact research and engineering extensions are planned:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Expanded Multi-Seed Training Corpus \& Online Bandits:} Generate 100+ randomized workload episodes across varied cluster topologies, or replace offline CART classification with an online Contextual Bandit that adapts continuously without a separate offline training split.
+  \item \textbf{Multi-Node LAN Deployment \& Hardware Power Validation:} Deploy workers across physically separate Linux machines over Ethernet and pair the Master with either privileged RAPL readers or external smart-plug power meters to calibrate model constants $P_{\text{idle}}$, $P_{\text{max}}$, and $r$ empirically.
+  \item \textbf{Memory- and I/O-Aware Composite Costing:} Extend EAWS to penalize memory-bandwidth saturation and disk/network I/O stalls alongside CPU utilization.
+  \item \textbf{Fault Tolerance and Heartbeat Lease Expiry:} Add configurable heartbeat timeouts so tasks assigned to crashed workers are automatically re-enqueued and scheduled onto surviving nodes.
+\end{enumerate}
